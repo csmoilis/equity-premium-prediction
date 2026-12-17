@@ -145,3 +145,71 @@ economic value for a mean-variance investor.
 * Bai, J. and Ng, S. (2002). Determining the number of factors in approximate factor models.
   *Econometrica*.
 * Stambaugh, R. F. (1999). Predictive regressions. *Journal of Financial Economics*.
+
+## Training-window comparison
+
+The sample start and the initial training end are configurable in `config.yaml`
+(`data.start`, `sample.train_end`) and on the command line:
+
+```bash
+python run_mvp.py --start 1927Q1 --train-end 1979Q4     # forecasts start in 1980Q1
+python scripts/training_window_grid.py                   # comparison grid
+```
+
+The grid uses the expanding window with sample starts 1871Q1, 1927Q1 and 1947Q1 and
+initial training ends 1969Q4, 1979Q4 and 1989Q4. Each setup is evaluated over its own
+forecast period (from the quarter after the training end to 2025Q4) and over a common
+period, 1990Q1–2025Q4. Results: `outputs/tables/training_window_grid.csv` and
+`outputs/figures/training_window_grid_oos_r2.png`.
+
+**Predictor availability.** Not all predictors exist from 1871:
+
+| Predictor | First available quarter |
+|---|---|
+| dp | 1871Q1 |
+| ep (lagged one quarter) | 1871Q2 |
+| svar | 1885Q1 |
+| infl (lagged one quarter) | 1913Q3 |
+| dfy | 1919Q1 |
+| tbl, tms | 1920Q1 |
+| bm | 1921Q1 |
+| ntis | 1926Q4 |
+| ik | 1947Q1 |
+
+For each start the grid keeps the predictors that are complete from that start on:
+
+* **1871Q1:** dp and ep only (2). svar is missing before 1885Q1.
+* **1927Q1:** all except ik (9).
+* **1947Q1:** all 10.
+
+**Returns before 1926.** `CRSP_SPvw` starts in 1926Q1. For the 1871 start, earlier market
+returns use an S&P Index total-return proxy, `(Index_t + D12_t/4) / Index_{t-1} - 1`, which
+has a correlation above 0.999 with `CRSP_SPvw` after 1926.
+
+**Results (expanding window).**
+
+| Design | Start | Train end | Forecasts | Predictors | k (median) | OOS R² PCA-OLS | OOS R² kitchen | CW p PCA | PCA logit hit / AUC / Brier | Sharpe gain PCA | CER gain PCA (ann.) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| own | 1871Q1 | 1969Q4 | 224 | 2 | 1 | −0.021 | −0.029 | 0.507 | 0.661 / 0.518 / 0.228 | −0.057 | −0.005 |
+| own | 1871Q1 | 1979Q4 | 184 | 2 | 1 | −0.037 | −0.042 | 0.683 | 0.685 / 0.496 / 0.224 | −0.112 | −0.014 |
+| own | 1871Q1 | 1989Q4 | 144 | 2 | 1 | −0.054 | −0.060 | 0.785 | 0.708 / 0.514 / 0.219 | −0.120 | −0.018 |
+| own | 1927Q1 | 1969Q4 | 224 | 9 | 4 | −0.082 | −0.195 | 0.716 | 0.656 / 0.528 / 0.226 | −0.119 | −0.019 |
+| own | 1927Q1 | 1979Q4 | 184 | 9 | 4 | −0.048 | −0.212 | 0.507 | 0.679 / 0.551 / 0.218 | −0.129 | −0.017 |
+| own | 1927Q1 | 1989Q4 | 144 | 9 | 4 | −0.087 | −0.119 | 0.868 | 0.701 / 0.499 / 0.213 | −0.288 | −0.031 |
+| own | 1947Q1 | 1969Q4 | 224 | 10 | 5 | −0.057 | −0.191 | 0.202 | 0.688 / 0.501 / 0.234 | +0.061 | +0.010 |
+| own | 1947Q1 | 1979Q4 | 184 | 10 | 5 | −0.083 | −0.237 | 0.474 | 0.696 / 0.448 / 0.232 | −0.054 | −0.010 |
+| own | 1947Q1 | 1989Q4 | 144 | 10 | 5 | −0.103 | −0.243 | 0.795 | 0.708 / 0.396 / 0.229 | −0.131 | −0.019 |
+| common 1990–2025 | 1871Q1 | any | 144 | 2 | 1 | −0.054 | −0.060 | 0.785 | 0.708 / 0.514 / 0.219 | −0.120 | −0.018 |
+| common 1990–2025 | 1927Q1 | any | 144 | 9 | 4 | −0.087 | −0.119 | 0.868 | 0.701 / 0.499 / 0.213 | −0.288 | −0.031 |
+| common 1990–2025 | 1947Q1 | any | 144 | 10 | 5 | −0.103 | −0.243 | 0.795 | 0.708 / 0.396 / 0.229 | −0.131 | −0.019 |
+
+**Takeaway.** In every setup the OOS R² is negative and no Clark–West p-value is below
+0.20, so no setup beats the historical mean. With an expanding window, moving the initial
+training end later only shortens the evaluation period: by 1990Q1 the training set already
+contains every earlier observation. The common-period rows are therefore identical across
+training ends. Starting earlier adds training observations, but the earlier starts also
+lose predictors (ik from 1927; all but dp and ep from 1871), so the start date mixes two
+effects. On the common period 1990–2025, the 1871 start (dp and ep only) has the least
+negative PCA-OLS OOS R² (−0.054), ahead of 1927 (−0.087) and 1947 (−0.103). The PCA logit
+AUC stays around 0.4–0.55. The only positive economic-value gain is the baseline setup
+(1947 start, training end 1969, forecasts from 1970).

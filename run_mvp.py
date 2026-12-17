@@ -33,9 +33,24 @@ def main() -> None:
     ap.add_argument("--config", default=str(ROOT / "config.yaml"))
     ap.add_argument("--data", default=None)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--start", default=None,
+                    help="first predictor quarter, e.g. 1927Q1 (overrides data.start)")
+    ap.add_argument("--train-end", default=None,
+                    help="last target quarter of the initial training sample, e.g. 1979Q4 "
+                         "(overrides sample.train_end; forecasts start the next quarter)")
+    ap.add_argument("--oos-start", default=None,
+                    help="first forecast (target) quarter (overrides sample.oos_start)")
     args = ap.parse_args()
 
     cfg = yaml.safe_load(Path(args.config).read_text())
+    if args.start:
+        cfg["data"]["start"] = args.start
+    if args.train_end:
+        cfg["sample"]["train_end"] = args.train_end
+        if not args.oos_start:
+            cfg["sample"]["oos_start"] = str(pd.Period(args.train_end, freq="Q") + 1)
+    if args.oos_start:
+        cfg["sample"]["oos_start"] = args.oos_start
     data_path = Path(args.data or cfg["data"]["path"])
     if not data_path.is_absolute():
         data_path = ROOT / data_path

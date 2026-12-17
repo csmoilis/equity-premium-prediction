@@ -2,11 +2,12 @@
 data:
   path: data/PredictorData2025.xlsx
   sheet: Quarterly
-  start: "1947Q1"          # first predictor quarter
+  start: "1947Q1"          # first predictor quarter (CLI: --start)
   publication_lag: 1       # extra lag (quarters) for infl and E12
 
 sample:
-  oos_start: "1970Q1"      # first forecast (target) quarter
+  train_end: "1969Q4"      # last target quarter of the initial training sample (CLI: --train-end)
+  oos_start: "1970Q1"      # first forecast (target) quarter (CLI: --oos-start); normally train_end + 1
   window: expanding        # expanding | rolling
   rolling_quarters: 80     # used only if window == rolling (20 years)
 

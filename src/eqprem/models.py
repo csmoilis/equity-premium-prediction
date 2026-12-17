@@ -103,8 +103,9 @@ def predict_logit(res, x: np.ndarray) -> np.ndarray:
 def oos_forecasts(data: pd.DataFrame, predictors: list[str], oos_start: str = "1970Q1",
                  window: str = "expanding", rolling_quarters: int = 80,
                  k_method: str = "variance", variance_threshold: float = 0.8,
-                 bai_ng_criterion: str = "IC2") -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Recursive out-of-sample forecasts for every target quarter >= oos_start.
+                 bai_ng_criterion: str = "IC2",
+                 oos_end: str | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Recursive out-of-sample forecasts for every target quarter >= oos_start (<= oos_end).
 
     For a target quarter q, the training set contains only rows whose target quarter is
     strictly before q (i.e. returns already realised when q starts). Scaler, PCA, k,
@@ -116,6 +117,8 @@ def oos_forecasts(data: pd.DataFrame, predictors: list[str], oos_start: str = "1
     for i in range(len(data)):
         q = targets.iloc[i]
         if q < start:
+            continue
+        if oos_end is not None and q > pd.Period(oos_end, freq="Q"):
             continue
         train_mask = (targets < q).to_numpy()
         if window == "rolling":
@@ -177,5 +180,7 @@ def oos_forecasts(data: pd.DataFrame, predictors: list[str], oos_start: str = "1
         klog.append({"target_quarter": q, "k": k,
                      "cum_var_k": float(np.cumsum(tp.pca.explained_variance_ratio_)[k - 1])})
 
+    if not rows:
+        raise ValueError("No forecast quarters in the requested out-of-sample period")
     fc = pd.DataFrame(rows).set_index("target_quarter")
     return fc, pd.DataFrame(klog).set_index("target_quarter")
