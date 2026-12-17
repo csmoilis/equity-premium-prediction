@@ -1,0 +1,29 @@
+# Configuration for the equity premium prediction MVP
+data:
+  path: data/PredictorData2025.xlsx
+  sheet: Quarterly
+  start: "1947Q1"          # first predictor quarter
+  publication_lag: 1       # extra lag (quarters) for infl and E12
+
+sample:
+  oos_start: "1970Q1"      # first forecast (target) quarter
+  window: expanding        # expanding | rolling
+  rolling_quarters: 80     # used only if window == rolling (20 years)
+
+pca:
+  k_method: variance       # variance | bai_ng
+  variance_threshold: 0.80
+  bai_ng_criterion: IC2    # IC1 | IC2 | IC3
+
+models:
+  hac_lags: null           # null -> floor(4*(T/100)^(2/9))
+  bg_lags: 4
+
+economic:
+  gamma: 3.0
+  weight_min: 0.0
+  weight_max: 1.5
+  variance_window: 20      # quarters of past excess returns for the variance forecast
+
+output:
+  dir: outputs
