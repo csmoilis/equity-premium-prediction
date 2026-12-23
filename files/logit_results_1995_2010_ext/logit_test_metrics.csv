@@ -1,0 +1,2 @@
+split,train_period,test_period,n_train,n_test,pca_vars,k_pca,train_pseudo_r2,test_pos_rate,auc,accuracy,precision,recall,specificity,f1_score,brier_score,log_loss,tn,fp,fn,tp
+split_1995_2010,1995-2010,2010-2025,60,64,"dp,ep,bm,tbl,tms,dfy,svar,ik,dy,de,lty,cay",3,0.2686930110781822,0.796875,0.5309200603318249,0.34375,0.8,0.23529411764705882,0.7692307692307693,0.36363636363636365,0.4738015029515949,1.739552743983635,10,3,39,12

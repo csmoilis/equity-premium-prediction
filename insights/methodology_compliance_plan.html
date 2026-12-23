@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Methodology Compliance Plan — Equity Premium Prediction</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --done-bg: #dcfce7;
+      --done-fg: #166534;
+      --code-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1060px; margin: 0 auto; }
+
+    header, section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.6rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 { margin: 0 0 0.4rem; font-size: 1.7rem; color: #0f172a; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.98rem; }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .pill-done { background: var(--done-bg); color: var(--done-fg); }
+    .pill-info { background: var(--accent-soft); color: var(--accent); }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.91rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    ul { margin: 0.4rem 0 0.6rem 1.25rem; padding: 0; }
+    li { margin-bottom: 0.35rem; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      section, header { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Methodology Compliance Plan — Full Alignment</h1>
+      <p class="subtitle">
+        Alignment record between the unified <code>pipeline/p01–p09</code> codebase and
+        <code>Methodology_Quantitative_Paper.docx</code> (Sections 3.1–3.9).
+      </p>
+      <div class="meta-row">
+        <span class="pill pill-info">Target Document: Methodology_Quantitative_Paper.docx</span>
+        <span class="pill pill-done">All Paper Steps 1–6 Compliant (p01–p09)</span>
+        <span class="pill pill-info">Non-Compliant Scripts &amp; src/ Removed</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>1. Section-by-Section Compliance Matrix</h2>
+      <table>
+        <thead>
+          <tr>
+            <th><code>Methodology_Quantitative_Paper</code> Section</th>
+            <th>Paper Specification</th>
+            <th>Pipeline Implementation (<code>pipeline/</code>)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>3.2 Step 1: Data, Alignment &amp; 21-Series Selection</strong></td>
+            <td>21-variable quarterly <code>PredictorData2025.xlsx</code>; stationary log excess return <code>r^e_{t+1}</code>; strict <em>t</em> &rarr; <em>t</em>+1 real-time alignment.</td>
+            <td><code>p01_download_data.py</code>, <code>p02_data_loader.py</code>, <code>p03_features.py</code> (all 21 raw columns loaded; 16 balanced predictors <code>1952Q2–2025Q3</code> + <code>csp</code>).</td>
+            <td><span class="pill pill-done">Compliant</span></td>
+          </tr>
+          <tr>
+            <td><strong>3.3 Step 2: Descriptive Stats, Stationarity &amp; Screening</strong></td>
+            <td>Mean, median, std, extrema, skewness, kurtosis; time-series &amp; ACF plots; AR(1) persistence, Stambaugh check, ADF tests; pairwise correlation matrix.</td>
+            <td><code>p04_diagnostics.py</code>, <code>p05_correlation_matrix.py</code>, <code>p06_preliminary_screening.py</code> &rarr; <code>files/preliminary/</code> &amp; <code>files/correlation_matrix.png</code>.</td>
+            <td><span class="pill pill-done">Compliant</span></td>
+          </tr>
+          <tr>
+            <td><strong>3.4 Step 3: Multivariate OLS Predictive Regression</strong></td>
+            <td>Joint multivariate OLS benchmark (<code>r^e_{t+1} = &alpha; + &Sigma; &beta;_i X_{i,t} + &varepsilon;_{t+1}</code>) reporting <em>t</em>-tests, <em>F</em>-tests, <em>p</em>-values, <em>R</em><sup>2</sup>, and Adj-<em>R</em><sup>2</sup>.</td>
+            <td><code>p07_models.py</code> &amp; <code>p09_pca_pcr.py</code> &rarr; <code>files/pca_pcr/multivariate_ols_coefficients.csv</code> &amp; <code>pcr_insample_fit_summary.csv</code>.</td>
+            <td><span class="pill pill-done">Compliant</span></td>
+          </tr>
+          <tr>
+            <td><strong>3.5 &amp; 3.8 Step 4: Diagnostics, Assumptions &amp; Robust Inference</strong></td>
+            <td>Residual plots, quadratic terms, Ramsey RESET (powers 2–3), VIF, Breusch–Pagan, White, Breusch–Godfrey LM, Jarque–Bera, Newey–West HAC, and null residual-resampling bootstrap.</td>
+            <td><code>p04_diagnostics.py</code> &amp; <code>p09_pca_pcr.py</code> &rarr; <code>files/pca_pcr/pcr_diagnostics.csv</code>, <code>vif_*.csv</code>, <code>pcr_residual_diagnostics.png</code>.</td>
+            <td><span class="pill pill-done">Compliant</span></td>
+          </tr>
+          <tr>
+            <td><strong>3.6 Step 5: Dimensionality Reduction via PCA &amp; PCR</strong></td>
+            <td>Standardized correlation-matrix PCA (<code>&Sigma;_hat = (1/(T-1))Z'Z = V&Lambda;V'</code>); variance shares, scree plot, Bai &amp; Ng (2002) IC; loadings, predictor correlations &amp; auxiliary regressions; recursive expanding-window estimation.</td>
+            <td><code>p07_models.py</code> &amp; <code>p09_pca_pcr.py</code> (<em>m</em> = 6 PCs, 80.54% variance) + walkthrough in <code>insights/05_pca_pcr.ipynb</code>.</td>
+            <td><span class="pill pill-done">Compliant</span></td>
+          </tr>
+          <tr>
+            <td><strong>3.7 Step 6: Out-of-Sample Evaluation &amp; Economic Significance</strong></td>
+            <td>Recursive expanding window; Campbell–Thompson <code>max(0, r_hat)</code> truncation; <em>R</em><sup>2</sup><sub>OS</sub>, RMSE, MAE, Clark–McCracken (2001) MSE-F, CSSED; portfolio CER vs. historical-average and all-equity benchmarks.</td>
+            <td><code>p08_evaluation.py</code> &amp; <code>p09_pca_pcr.py</code> &rarr; <code>pcr_oos_metrics.csv</code>, <code>pcr_oos_cssed.png</code>, <code>pcr_economic_value.csv</code> (includes <code>all_equity</code> <em>w</em> = 1 benchmark).</td>
+            <td><span class="pill pill-done">Compliant</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>2. Cleanup &amp; Folder Organization</h2>
+      <ul>
+        <li><strong>Unified <code>pipeline/</code> folder (<code>p01–p09</code> + <code>README.html</code>):</strong> Merged all compliant core modules from <code>src/eqprem/</code> into <code>pipeline/</code> and deleted <code>src/</code>.</li>
+        <li><strong>Removed non-compliant scripts:</strong> Deleted <code>03_split_data_grid.py</code> (static splits), <code>04a_implement_ols.py</code> &amp; <code>selective_pca.py</code> (<code>SelectivePCA</code>), <code>04b_logic_regression.py</code> (binary Logit), <code>training_window_grid.py</code>, <code>plots.py</code>, and <code>run_mvp.py</code>.</li>
+        <li><strong>Moved all analysis &amp; documentation into <code>insights/</code>:</strong>
+          <code>insights/05_pca_pcr.ipynb</code>, <code>insights/project_findings_and_results.ipynb</code>,
+          <code>insights/methodology_compliance_plan.html</code>, and <code>insights/variables_reference.html</code>.
+        </li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

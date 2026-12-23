@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pipeline README — Equity Premium Prediction (p01–p09)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --run-bg: #dcfce7;
+      --run-fg: #166534;
+      --lib-bg: #ede9fe;
+      --lib-fg: #5b21b6;
+      --code-bg: #f1f5f9;
+      --dark-bg: #0f172a;
+      --dark-fg: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    header, section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.6rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 { margin: 0 0 0.4rem; font-size: 1.7rem; color: #0f172a; }
+    h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.25rem;
+      color: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+    }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.97rem; }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .pill-run { background: var(--run-bg); color: var(--run-fg); }
+    .pill-lib { background: var(--lib-bg); color: var(--lib-fg); }
+    .pill-info { background: var(--accent-soft); color: var(--accent); }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87em;
+      background: var(--code-bg);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--dark-bg);
+      color: var(--dark-fg);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin: 0.75rem 0;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0.9rem 0 0.5rem;
+      font-size: 0.85rem;
+    }
+    .flow-box {
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f8fafc;
+      font-weight: 600;
+    }
+    .flow-arrow { color: var(--muted); font-weight: 700; }
+
+    .script-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.9rem;
+    }
+    .script-card.runnable { border-left-color: #16a34a; }
+    .script-card.library { border-left-color: #7c3aed; }
+
+    .script-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .script-name {
+      font-weight: 700;
+      font-size: 1.03rem;
+      color: #0f172a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .script-meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+    ul { margin: 0.35rem 0 0.35rem 1.2rem; padding: 0; }
+    li { margin-bottom: 0.25rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f8fafc; font-weight: 600; color: #0f172a; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      section, header { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Pipeline Documentation (<code>pipeline/p01–p09</code>)</h1>
+      <p class="subtitle">
+        Unified, Methodology-compliant Python pipeline for quarterly S&amp;P 500 equity premium prediction
+        (aligned with <code>Methodology_Quantitative_Paper.docx</code>, Sections 3.1–3.9).
+      </p>
+      <div class="meta-row">
+        <span class="pill pill-info">9 Ordered Modules (p01–p09)</span>
+        <span class="pill pill-run">4 Runnable CLI Scripts (p01, p05, p06, p09)</span>
+        <span class="pill pill-lib">5 Core Engine Modules (p02, p03, p04, p07, p08)</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>1. End-to-End Execution Flow</h2>
+      <div class="flow">
+        <span class="flow-box">p01 Download</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-box">p02 Load Data</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-box">p03 Features</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-box">p04 Diagnostics</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-box">p05 Corr Heatmap</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-box">p06 Screening</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-box">p07 Models</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-box">p08 Evaluation</span><span class="flow-arrow">&rarr;</span>
+        <span class="flow-box">p09 PCA &amp; PCR</span>
+      </div>
+      <p>Run the full pipeline from the project root directory in order:</p>
+      <pre><code>python pipeline/p01_download_data.py
+python pipeline/p05_correlation_matrix.py
+python pipeline/p06_preliminary_screening.py
+python pipeline/p09_pca_pcr.py
+python -m pytest -q</code></pre>
+      <p style="font-size: 0.9rem; color: var(--muted);">
+        All notebooks, compliance trackers, and variable guides live in <code>../insights/</code>.
+        Non-compliant legacy scripts (static 20-year splits, <code>SelectivePCA</code>, binary logistic regression,
+        and <code>run_mvp.py</code>) have been removed.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Script-by-Script Reference (<code>p01</code>–<code>p09</code>)</h2>
+
+      <div class="script-card runnable">
+        <div class="script-head">
+          <span class="script-name">p01_download_data.py</span>
+          <span class="pill pill-run">Runnable CLI &middot; Paper Step 1 (Sec. 3.2)</span>
+        </div>
+        <div class="script-meta"><strong>Output:</strong> <code>files/PredictorData2025.xlsx</code></div>
+        <ul>
+          <li>Downloads Amit Goyal's quarterly <code>PredictorData2025.xlsx</code> workbook into <code>files/</code> (trying the shared Google Sheets export first, then Amit Goyal's website).</li>
+          <li>Validates that the downloaded workbook contains the <code>Quarterly</code> sheet and required core columns before saving; skips if the file already exists unless <code>--force</code> is passed.</li>
+        </ul>
+      </div>
+
+      <div class="script-card library">
+        <div class="script-head">
+          <span class="script-name">p02_data_loader.py</span>
+          <span class="pill pill-lib">Core Module &middot; Paper Step 1 (Sec. 3.2)</span>
+        </div>
+        <div class="script-meta"><strong>Key functions:</strong> <code>load_quarterly()</code>, <code>yyyyq_to_period()</code>, <code>_to_numeric()</code></div>
+        <ul>
+          <li>Reads the <code>Quarterly</code> sheet of <code>PredictorData2025.xlsx</code> and loads all <strong>21 raw financial and macroeconomic columns</strong> (<code>Index, D12, E12, b/m, tbl, AAA, BAA, lty, cay, ntis, Rfree, infl, ltr, corpr, svar, csp, ik, CRSP_SPvw, CRSP_SPvwx, D3, E3</code>).</li>
+          <li>Strips thousand separators, coerces numeric types, converts Goyal's <code>yyyyq</code> code into a sorted quarterly pandas <code>PeriodIndex</code>, and verifies there are no duplicate quarters.</li>
+        </ul>
+      </div>
+
+      <div class="script-card library">
+        <div class="script-head">
+          <span class="script-name">p03_features.py</span>
+          <span class="pill pill-lib">Core Module &middot; Paper Step 1 (Sec. 3.2)</span>
+        </div>
+        <div class="script-meta"><strong>Key functions:</strong> <code>log_excess_return()</code>, <code>build_predictors()</code>, <code>build_dataset()</code>, <code>available_predictors()</code></div>
+        <ul>
+          <li>Computes the stationary dependent variable: next-quarter S&amp;P 500 log excess return <code>y = ln(1 + CRSP_SPvw_{t+1}) - ln(1 + Rfree_{t+1})</code>.</li>
+          <li>Constructs the <strong>16 balanced extended predictors</strong> (<code>dp, ep, bm, tbl, tms, dfy, ntis, svar, infl, ik, dy, de, lty, ltr, dfr, cay</code>; complete <code>1952Q2–2025Q3</code>, <em>n</em> = 294) plus <code>csp</code> (<code>1937Q2–2002Q4</code>) for screening.</li>
+          <li>Enforces strict <em>t</em> &rarr; <em>t</em>+1 alignment with real-time publication lags on <code>E12</code>, <code>infl</code>, and <code>cay</code>, dropping the final quarter whose <em>t</em>+1 return is unobserved.</li>
+        </ul>
+      </div>
+
+      <div class="script-card library">
+        <div class="script-head">
+          <span class="script-name">p04_diagnostics.py</span>
+          <span class="pill pill-lib">Core Module &middot; Paper Steps 2 &amp; 4 (Sec. 3.3, 3.5, 3.8)</span>
+        </div>
+        <div class="script-meta"><strong>Key functions:</strong> <code>descriptive_stats_table()</code>, <code>acf_table()</code>, <code>ar1_table()</code>, <code>adf_table()</code>, <code>vif_table()</code>, <code>regression_diagnostics()</code>, <code>quadratic_linearity_test()</code>, <code>residual_bootstrap_ols()</code></div>
+        <ul>
+          <li>Provides all preliminary screening statistics (mean, median, std, min, quartiles, max, skewness, excess kurtosis, ACF, AR(1) persistence, Stambaugh innovation correlation, and ADF unit-root tests).</li>
+          <li>Provides the full OLS assumption-audit suite: VIF, Breusch–Pagan, White, Breusch–Godfrey LM, Jarque–Bera, Ramsey RESET (powers 2–3), quadratic curvature <em>F</em>-test, White HC0 &amp; Newey–West HAC standard errors, and a Stambaugh-preserving residual-resampling bootstrap under <em>H</em><sub>0</sub>.</li>
+        </ul>
+      </div>
+
+      <div class="script-card runnable">
+        <div class="script-head">
+          <span class="script-name">p05_correlation_matrix.py</span>
+          <span class="pill pill-run">Runnable CLI &middot; Paper Step 2 (Sec. 3.3)</span>
+        </div>
+        <div class="script-meta"><strong>Output:</strong> <code>files/correlation_matrix.png</code></div>
+        <ul>
+          <li>Computes the pairwise Pearson correlation matrix across all 16 extended predictors (reading start date and publication lag from <code>config.yaml</code>) and renders a high-resolution annotated heatmap documenting multicollinearity prior to PCA.</li>
+        </ul>
+      </div>
+
+      <div class="script-card runnable">
+        <div class="script-head">
+          <span class="script-name">p06_preliminary_screening.py</span>
+          <span class="pill pill-run">Runnable CLI &middot; Paper Step 2 (Sec. 3.3)</span>
+        </div>
+        <div class="script-meta"><strong>Outputs (in <code>files/preliminary/</code>):</strong> <code>descriptive_statistics.csv</code>, <code>stationarity_and_persistence.csv</code>, <code>acf_values.csv</code>, <code>correlation_matrix.csv</code>, <code>high_correlation_pairs.csv</code>, <code>time_series_plots.png</code>, <code>acf_plots.png</code>, <code>correlation_matrix.png</code></div>
+        <ul>
+          <li>Runs full preliminary distributional and time-series screening on raw <code>Index_level</code>, target log excess return <code>y</code>, all 16 extended predictors, and <code>csp</code>.</li>
+          <li>Verifies non-stationarity of raw index prices vs. stationarity of log excess returns, exposes heavy tails (<code>svar</code>, <code>dfy</code>), measures true contemporaneous Stambaugh innovation correlations, flags pairs with <code>|corr| &gt; 0.6</code>, and exports multi-panel time-series and ACF grids.</li>
+        </ul>
+      </div>
+
+      <div class="script-card library">
+        <div class="script-head">
+          <span class="script-name">p07_models.py</span>
+          <span class="pill pill-lib">Core Module &middot; Paper Steps 3, 5 &amp; 6 (Sec. 3.4, 3.6, 3.7)</span>
+        </div>
+        <div class="script-meta"><strong>Key classes &amp; functions:</strong> <code>TrainOnlyPCA</code>, <code>choose_k_variance()</code>, <code>bai_ng_table()</code>, <code>bai_ng_k()</code>, <code>select_k()</code>, <code>fit_ols()</code>, <code>predict_ols()</code>, <code>oos_forecasts()</code></div>
+        <ul>
+          <li>Implements zero-leakage standardization and correlation-matrix PCA (<code>TrainOnlyPCA</code>) fitted strictly on training windows.</li>
+          <li>Implements component retention rules via cumulative variance threshold (80%) and Bai &amp; Ng (2002) information criteria (<code>IC1</code>, <code>IC2</code>, <code>IC3</code>), plus OLS estimation and the recursive expanding/rolling out-of-sample forecasting loop.</li>
+        </ul>
+      </div>
+
+      <div class="script-card library">
+        <div class="script-head">
+          <span class="script-name">p08_evaluation.py</span>
+          <span class="pill pill-lib">Core Module &middot; Paper Step 6 (Sec. 3.7)</span>
+        </div>
+        <div class="script-meta"><strong>Key functions:</strong> <code>oos_r2()</code>, <code>ct_truncate()</code>, <code>mse_f_stat()</code>, <code>clark_west()</code>, <code>rmse()</code>, <code>mae()</code>, <code>cssed()</code>, <code>variance_forecast()</code>, <code>economic_value()</code></div>
+        <ul>
+          <li>Computes out-of-sample forecast accuracy metrics: Campbell &amp; Thompson (2008) <em>R</em><sup>2</sup><sub>OS</sub>, non-negativity forecast truncation <code>max(0, r_hat)</code>, RMSE, MAE, Clark &amp; McCracken (2001) MSE-F statistic, Clark &amp; West (2007) MSPE-adjusted test, and Cumulative Squared-Error Difference (CSSED).</li>
+          <li>Evaluates economic significance for a mean-variance investor (<code>w_t = clip(r_hat / (&gamma; &sigma;_hat^2), 0, 1.5)</code>), reporting annualized mean return, volatility, Sharpe ratio, and CER utility gains against <strong>both</strong> the historical-average rule and an <strong>all-equity-all-the-time (<code>w_t = 1</code>)</strong> benchmark.</li>
+        </ul>
+      </div>
+
+      <div class="script-card runnable">
+        <div class="script-head">
+          <span class="script-name">p09_pca_pcr.py</span>
+          <span class="pill pill-run">Runnable CLI &middot; Paper Steps 3–6 (Sec. 3.4–3.8)</span>
+        </div>
+        <div class="script-meta"><strong>Outputs (in <code>files/pca_pcr/</code>):</strong> 22 tables, JSON metadata, and PNG figures (<code>scree_plot.png</code>, <code>pca_loadings_heatmap.png</code>, <code>pcr_residual_diagnostics.png</code>, <code>pcr_oos_cssed.png</code>, <code>pcr_oos_metrics.csv</code>, <code>pcr_economic_value.csv</code>, etc.)</div>
+        <ul>
+          <li>Main modeling and evaluation script implementing unrestricted Multivariate OLS vs. Full-Set PCA &amp; PCR on all 16 extended predictors (retaining <em>m</em> = 6 components, 80.54% variance).</li>
+          <li>Generates factor interpretability tables (eigenvectors, <code>Corr(X_i, PC_j)</code>, auxiliary <em>R</em><sup>2</sup> communalities, implied predictor weights), runs the complete in-sample diagnostic &amp; Stambaugh bootstrap suite, and executes the strict recursive expanding-window OOS and mean-variance portfolio evaluation (including Campbell–Thompson truncation and the all-equity benchmark).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Quick Summary Table</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Script</th>
+            <th>Type</th>
+            <th>Paper Section</th>
+            <th>Primary Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>p01_download_data.py</code></td><td>CLI Script</td><td>3.2</td><td>Download <code>PredictorData2025.xlsx</code></td></tr>
+          <tr><td><code>p02_data_loader.py</code></td><td>Library</td><td>3.2</td><td>Load &amp; clean all 21 raw quarterly columns</td></tr>
+          <tr><td><code>p03_features.py</code></td><td>Library</td><td>3.2</td><td>Build 16+1 predictors, target <code>y</code>, <em>t</em> &rarr; <em>t</em>+1 alignment</td></tr>
+          <tr><td><code>p04_diagnostics.py</code></td><td>Library</td><td>3.3, 3.5, 3.8</td><td>Screening, OLS assumption tests, HAC SEs, Stambaugh bootstrap</td></tr>
+          <tr><td><code>p05_correlation_matrix.py</code></td><td>CLI Script</td><td>3.3</td><td>Generate predictor correlation heatmap</td></tr>
+          <tr><td><code>p06_preliminary_screening.py</code></td><td>CLI Script</td><td>3.3</td><td>Run full descriptive, stationarity, persistence, &amp; ACF suite</td></tr>
+          <tr><td><code>p07_models.py</code></td><td>Library</td><td>3.4, 3.6, 3.7</td><td>Train-only PCA, Bai–Ng IC, OLS, recursive OOS loop</td></tr>
+          <tr><td><code>p08_evaluation.py</code></td><td>Library</td><td>3.7</td><td><em>R</em><sup>2</sup><sub>OS</sub>, CT truncation, MSE-F, Clark–West, CSSED, portfolio CER</td></tr>
+          <tr><td><code>p09_pca_pcr.py</code></td><td>CLI Script</td><td>3.4–3.8</td><td>End-to-end Multivariate OLS + PCA/PCR + Diagnostics + OOS + Portfolio</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>

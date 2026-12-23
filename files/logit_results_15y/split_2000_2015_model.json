@@ -1,0 +1,260 @@
+{
+  "split": "split_2000_2015",
+  "train_period": "2000-2015",
+  "test_period": "2015-2025",
+  "train_target_range": [
+    "2000Q1",
+    "2014Q4"
+  ],
+  "test_target_range": [
+    "2015Q1",
+    "2025Q4"
+  ],
+  "target_definition": "1 if mkt_next > rf_next else 0",
+  "decision_threshold": 0.5,
+  "n_train": 60,
+  "n_test": 44,
+  "train_positive_rate": 0.6166666666666667,
+  "test_positive_rate": 0.7954545454545454,
+  "preprocessing": {
+    "corr_threshold": 0.6,
+    "variance_threshold": 0.8,
+    "pca_vars": [
+      "dp",
+      "bm",
+      "tbl",
+      "tms",
+      "dfy",
+      "svar",
+      "ik"
+    ],
+    "other_vars": [
+      "ep",
+      "ntis",
+      "infl"
+    ],
+    "k_components": 2,
+    "output_features": [
+      "PC1",
+      "PC2",
+      "ep",
+      "ntis",
+      "infl"
+    ],
+    "explained_variance_ratio": [
+      0.5915418640522191,
+      0.23251649909198083
+    ],
+    "cumulative_explained_variance": 0.8240583631441999,
+    "pca_scaler": {
+      "mean": {
+        "dp": -4.013461117271688,
+        "bm": 0.2916169408055161,
+        "tbl": 0.018585,
+        "tms": 0.025923771666666668,
+        "dfy": 0.010795,
+        "svar": 0.010388020924262265,
+        "ik": 0.03578232210000001
+      },
+      "scale": {
+        "dp": 0.21896195867311796,
+        "bm": 0.07733323022030092,
+        "tbl": 0.01952919886563024,
+        "tms": 0.013712599249572048,
+        "dfy": 0.004671524554860722,
+        "svar": 0.015870159195832633,
+        "ik": 0.0034197340126475703
+      }
+    },
+    "pca_loadings": {
+      "PC1": {
+        "dp": -0.433323,
+        "bm": -0.409779,
+        "tbl": 0.431995,
+        "tms": -0.343332,
+        "dfy": -0.320202,
+        "svar": -0.20242,
+        "ik": 0.443072
+      },
+      "PC2": {
+        "dp": 0.159341,
+        "bm": -0.126598,
+        "tbl": 0.259011,
+        "tms": -0.302246,
+        "dfy": 0.548866,
+        "svar": 0.660449,
+        "ik": 0.250395
+      }
+    },
+    "other_scaler": {
+      "mean": {
+        "ep": -3.1701801891301384,
+        "ntis": 0.000584113965152073,
+        "infl": 0.006076674726054384
+      },
+      "scale": {
+        "ep": 0.469846253950234,
+        "ntis": 0.018650535104243554,
+        "infl": 0.009975951287548405
+      }
+    }
+  },
+  "logit_training_fit": {
+    "mcfadden_pseudo_r2": 0.11577015798652712,
+    "llf": -35.31644406549977,
+    "aic": 82.63288813099955,
+    "bic": 95.19895550433215,
+    "coefficients": {
+      "const": {
+        "coef": 0.541631,
+        "se": 0.291015,
+        "z": 1.861183,
+        "p_value": 0.062718,
+        "odds_ratio": 1.718808
+      },
+      "PC1": {
+        "coef": -0.286438,
+        "se": 0.153135,
+        "z": -1.870496,
+        "p_value": 0.061415,
+        "odds_ratio": 0.750934
+      },
+      "PC2": {
+        "coef": -0.381056,
+        "se": 0.266909,
+        "z": -1.427663,
+        "p_value": 0.153389,
+        "odds_ratio": 0.68314
+      },
+      "ep": {
+        "coef": 0.03148,
+        "se": 0.311548,
+        "z": 0.101044,
+        "p_value": 0.919516,
+        "odds_ratio": 1.031981
+      },
+      "ntis": {
+        "coef": 0.295338,
+        "se": 0.329408,
+        "z": 0.896574,
+        "p_value": 0.369947,
+        "odds_ratio": 1.343581
+      },
+      "infl": {
+        "coef": 0.041949,
+        "se": 0.288077,
+        "z": 0.145618,
+        "p_value": 0.884223,
+        "odds_ratio": 1.042841
+      }
+    }
+  },
+  "variable_importance": [
+    {
+      "variable": "ntis",
+      "in_pca": false,
+      "effective_std_coef": 0.295338,
+      "abs_importance": 0.295338,
+      "odds_ratio": 1.343581,
+      "importance_pct": 18.84514,
+      "rank": 1
+    },
+    {
+      "variable": "tbl",
+      "in_pca": true,
+      "effective_std_coef": -0.222437,
+      "abs_importance": 0.222437,
+      "odds_ratio": 0.800565,
+      "importance_pct": 14.193426,
+      "rank": 2
+    },
+    {
+      "variable": "ik",
+      "in_pca": true,
+      "effective_std_coef": -0.222327,
+      "abs_importance": 0.222327,
+      "odds_ratio": 0.800653,
+      "importance_pct": 14.186397,
+      "rank": 3
+    },
+    {
+      "variable": "tms",
+      "in_pca": true,
+      "effective_std_coef": 0.213516,
+      "abs_importance": 0.213516,
+      "odds_ratio": 1.238023,
+      "importance_pct": 13.624167,
+      "rank": 4
+    },
+    {
+      "variable": "svar",
+      "in_pca": true,
+      "effective_std_coef": -0.193687,
+      "abs_importance": 0.193687,
+      "odds_ratio": 0.823916,
+      "importance_pct": 12.358912,
+      "rank": 5
+    },
+    {
+      "variable": "bm",
+      "in_pca": true,
+      "effective_std_coef": 0.165617,
+      "abs_importance": 0.165617,
+      "odds_ratio": 1.180122,
+      "importance_pct": 10.567832,
+      "rank": 6
+    },
+    {
+      "variable": "dfy",
+      "in_pca": true,
+      "effective_std_coef": -0.117431,
+      "abs_importance": 0.117431,
+      "odds_ratio": 0.889202,
+      "importance_pct": 7.493095,
+      "rank": 7
+    },
+    {
+      "variable": "dp",
+      "in_pca": true,
+      "effective_std_coef": 0.063402,
+      "abs_importance": 0.063402,
+      "odds_ratio": 1.065456,
+      "importance_pct": 4.045625,
+      "rank": 8
+    },
+    {
+      "variable": "infl",
+      "in_pca": false,
+      "effective_std_coef": 0.041949,
+      "abs_importance": 0.041949,
+      "odds_ratio": 1.042841,
+      "importance_pct": 2.676718,
+      "rank": 9
+    },
+    {
+      "variable": "ep",
+      "in_pca": false,
+      "effective_std_coef": 0.03148,
+      "abs_importance": 0.03148,
+      "odds_ratio": 1.031981,
+      "importance_pct": 2.008689,
+      "rank": 10
+    }
+  ],
+  "test_metrics": {
+    "auc": 0.45079365079365075,
+    "accuracy": 0.4772727272727273,
+    "precision": 0.7307692307692307,
+    "recall": 0.5428571428571428,
+    "specificity": 0.2222222222222222,
+    "f1_score": 0.6229508196721312,
+    "brier_score": 0.26794033767119624,
+    "log_loss": 0.7314082481218644,
+    "confusion_matrix": {
+      "tn": 2,
+      "fp": 7,
+      "fn": 16,
+      "tp": 19
+    }
+  }
+}

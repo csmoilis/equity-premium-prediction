@@ -6,7 +6,8 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 def make_synthetic_raw(n: int = 120, seed: int = 0) -> pd.DataFrame:
@@ -27,6 +28,10 @@ def make_synthetic_raw(n: int = 120, seed: int = 0) -> pd.DataFrame:
         "infl": rng.normal(0.01, 0.01, n),
         "svar": rng.uniform(0.001, 0.02, n),
         "ik": rng.uniform(0.03, 0.04, n),
+        "ltr": rng.normal(0.015, 0.04, n),
+        "corpr": rng.normal(0.017, 0.045, n),
+        "cay": rng.normal(0.0, 0.015, n),
+        "csp": rng.normal(0.0, 0.01, n),
         "CRSP_SPvw": rng.normal(0.02, 0.08, n),
     }, index=idx)
     df["BAA"] = df["AAA"] + rng.uniform(0.005, 0.02, n)

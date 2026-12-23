@@ -1,0 +1,2 @@
+split,train_period,test_period,n_train,n_test,pca_vars,k_pca,pca_cum_var,train_r2,train_adj_r2,test_r2,oos_r2_vs_train_mean,rmse,bench_rmse,mae,mse,corr_pred_actual,directional_accuracy,cw_stat,cw_pvalue_one_sided
+split_1995_2010,1995-2010,2010-2025,60,64,"dp,ep,bm,tbl,tms,dfy,svar,ik,dy,de,lty,cay",3,0.816312521580771,0.29641791345271706,0.20170494026365982,-1.7273961363659383,-1.5669551661555032,0.12319422634128022,0.07689200983149735,0.09902420975610834,0.015176817403826582,-0.10949072844782275,0.3125,-1.7166378833018834,0.9569773219125608

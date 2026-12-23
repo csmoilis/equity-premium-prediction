@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dataset Variables Reference — Equity Premium Prediction</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --code-bg: #f1f5f9;
+      --green-bg: #dcfce7;
+      --green-fg: #166534;
+      --amber-bg: #fef9c3;
+      --amber-fg: #854d0e;
+      --gray-bg: #f1f5f9;
+      --gray-fg: #334155;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header, section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.85rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 { margin: 0 0 0.4rem; font-size: 1.7rem; color: #0f172a; }
+    h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.25rem;
+      color: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+    }
+    h3 { margin: 1.25rem 0 0.5rem; font-size: 1.05rem; color: #0f172a; }
+    p { margin: 0.4rem 0 0.8rem; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.97rem; }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .pill-blue { background: var(--accent-soft); color: var(--accent); }
+    .pill-green { background: var(--green-bg); color: var(--green-fg); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber-fg); }
+    .pill-gray { background: var(--gray-bg); color: var(--gray-fg); }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .note-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 0.85rem 1.1rem;
+      border-radius: 6px;
+      margin: 0.9rem 0;
+      font-size: 0.9rem;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      section, header { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Dataset Variables Reference</h1>
+      <p class="subtitle">
+        Complete guide to all <strong>21 raw columns</strong> in <code>files/PredictorData2025.xlsx</code> (<code>Quarterly</code> sheet)
+        and all <strong>constructed targets &amp; predictors</strong> in <code>src/eqprem/features.py</code>.
+      </p>
+      <div class="meta-row">
+        <span class="pill pill-blue">Raw File: 620 quarters (1871Q1–2025Q4)</span>
+        <span class="pill pill-green">Extended Balanced Sample: 1952Q2–2025Q3 (n = 294)</span>
+        <span class="pill pill-amber">Core Set: 10 | Extended Set: 16 | All GWZ: 17</span>
+      </div>
+    </header>
+
+    <section>
+      <h2>1. Prediction Timing &amp; Target Variables</h2>
+      <p>
+        Every row in the aligned dataset is indexed by <code>predictor_quarter</code> (<em>t</em>) and paired with the
+        market return realized in <code>target_quarter</code> (<em>t + 1</em>). The final raw quarter (<code>2025Q4</code>)
+        is dropped as a predictor row because <code>2026Q1</code> returns are not yet observed.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Role</th>
+              <th>Exact Formula</th>
+              <th class="num">n</th>
+              <th class="num">Mean</th>
+              <th class="num">Std</th>
+              <th class="num">Min</th>
+              <th class="num">Max</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>y</code></td>
+              <td>OLS / PCR Target</td>
+              <td><code>ln(1 + CRSP_SPvw_{t+1}) - ln(1 + Rfree_{t+1})</code></td>
+              <td class="num">294</td>
+              <td class="num">0.0165</td>
+              <td class="num">0.0796</td>
+              <td class="num">-0.3101</td>
+              <td class="num">0.1878</td>
+              <td>Next-quarter S&amp;P 500 log excess return; stationary (ADF <em>p</em> &lt; 0.0001, AR(1) = 0.070).</td>
+            </tr>
+            <tr>
+              <td><code>y_up</code></td>
+              <td>Logit Target</td>
+              <td><code>1 if y &gt; 0 else 0</code></td>
+              <td class="num">294</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">0</td>
+              <td class="num">1</td>
+              <td>Binary indicator for positive excess log return (used in <code>run_mvp.py</code>).</td>
+            </tr>
+            <tr>
+              <td><code>mkt_next</code></td>
+              <td>Simple Market Return</td>
+              <td><code>CRSP_SPvw_{t+1}</code></td>
+              <td class="num">294</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td>Used in <code>04b_logic_regression.py</code> (<code>mkt_next &gt; rf_next</code>).</td>
+            </tr>
+            <tr>
+              <td><code>rf_next</code></td>
+              <td>Risk-Free Return</td>
+              <td><code>Rfree_{t+1}</code></td>
+              <td class="num">294</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td>Used for portfolio returns and binary target in <code>04b</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Constructed Predictors (16 Extended + <code>csp</code> = 17 GWZ Predictors)</h2>
+      <p>
+        Statistics below come from <code>files/preliminary/descriptive_statistics.csv</code> and
+        <code>files/preliminary/stationarity_and_persistence.csv</code> on the <code>1952Q2–2025Q3</code> sample
+        (<em>n</em> = 294; except <code>csp</code> which ends in <code>2002Q4</code>, <em>n</em> = 203).
+        Variables marked <strong>Lag +1</strong> are shifted one extra quarter (<code>publication_lag=1</code>) so only
+        publicly released data before <em>t + 1</em> is used.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Predictor</th>
+              <th>Set</th>
+              <th>Category</th>
+              <th>Formula</th>
+              <th>Lag</th>
+              <th class="num">Mean</th>
+              <th class="num">Std</th>
+              <th class="num">AR(1) &rho;</th>
+              <th class="num">ADF <em>p</em></th>
+              <th class="num">Stambaugh Corr(<em>u</em>, &epsilon;)</th>
+              <th>Economic Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>dp</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Valuation</td>
+              <td><code>ln(D12_t) - ln(Index_t)</code></td>
+              <td>0</td>
+              <td class="num">-3.6063</td>
+              <td class="num">0.4269</td>
+              <td class="num">0.9824</td>
+              <td class="num">0.697</td>
+              <td class="num">-0.9769</td>
+              <td>Log dividend-price ratio; high values signal cheap valuations / higher expected returns.</td>
+            </tr>
+            <tr>
+              <td><code>dy</code></td>
+              <td><span class="pill pill-green">Extended</span></td>
+              <td>Valuation</td>
+              <td><code>ln(D12_t) - ln(Index_{t-1})</code></td>
+              <td>0</td>
+              <td class="num">-3.5872</td>
+              <td class="num">0.4255</td>
+              <td class="num">0.9827</td>
+              <td class="num">0.493</td>
+              <td class="num">-0.0725</td>
+              <td>Log dividend yield using lagged price (reduces contemporaneous price-shock correlation).</td>
+            </tr>
+            <tr>
+              <td><code>ep</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Valuation</td>
+              <td><code>ln(E12_{t-1}) - ln(Index_t)</code></td>
+              <td>+1 (E12)</td>
+              <td class="num">-2.8699</td>
+              <td class="num">0.4271</td>
+              <td class="num">0.9369</td>
+              <td class="num">0.122</td>
+              <td class="num">-0.4945</td>
+              <td>Log earnings-price ratio; <code>E12</code> lagged for corporate earnings reporting delay.</td>
+            </tr>
+            <tr>
+              <td><code>de</code></td>
+              <td><span class="pill pill-green">Extended</span></td>
+              <td>Valuation</td>
+              <td><code>ln(D12_{t-1}) - ln(E12_{t-1})</code></td>
+              <td>+1</td>
+              <td class="num">-0.7501</td>
+              <td class="num">0.2980</td>
+              <td class="num">0.8984</td>
+              <td class="num">0.001</td>
+              <td class="num">-0.0260</td>
+              <td>Log dividend-payout ratio (dividends relative to earnings).</td>
+            </tr>
+            <tr>
+              <td><code>bm</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Valuation</td>
+              <td><code>b/m</code></td>
+              <td>0</td>
+              <td class="num">0.4858</td>
+              <td class="num">0.2517</td>
+              <td class="num">0.9836</td>
+              <td class="num">0.419</td>
+              <td class="num">-0.7837</td>
+              <td>Book-to-market ratio of the Dow Jones Industrial Average.</td>
+            </tr>
+            <tr>
+              <td><code>tbl</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Rates &amp; Spreads</td>
+              <td><code>tbl</code></td>
+              <td>0</td>
+              <td class="num">0.0415</td>
+              <td class="num">0.0306</td>
+              <td class="num">0.9536</td>
+              <td class="num">0.206</td>
+              <td class="num">-0.0701</td>
+              <td>3-month US Treasury bill rate (short-term risk-free rate level).</td>
+            </tr>
+            <tr>
+              <td><code>lty</code></td>
+              <td><span class="pill pill-green">Extended</span></td>
+              <td>Rates &amp; Spreads</td>
+              <td><code>lty</code></td>
+              <td>0</td>
+              <td class="num">0.0571</td>
+              <td class="num">0.0282</td>
+              <td class="num">0.9815</td>
+              <td class="num">0.419</td>
+              <td class="num">-0.0804</td>
+              <td>Long-term US government bond yield.</td>
+            </tr>
+            <tr>
+              <td><code>ltr</code></td>
+              <td><span class="pill pill-green">Extended</span></td>
+              <td>Rates &amp; Spreads</td>
+              <td><code>ltr</code></td>
+              <td>0</td>
+              <td class="num">0.0156</td>
+              <td class="num">0.0531</td>
+              <td class="num">-0.0451</td>
+              <td class="num">0.000</td>
+              <td class="num">-0.0367</td>
+              <td>Long-term US government bond return.</td>
+            </tr>
+            <tr>
+              <td><code>tms</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Rates &amp; Spreads</td>
+              <td><code>lty - tbl</code></td>
+              <td>0</td>
+              <td class="num">0.0156</td>
+              <td class="num">0.0143</td>
+              <td class="num">0.8572</td>
+              <td class="num">0.054</td>
+              <td class="num">0.0331</td>
+              <td>Term spread (yield-curve slope); tracks business-cycle expectations.</td>
+            </tr>
+            <tr>
+              <td><code>dfy</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Rates &amp; Spreads</td>
+              <td><code>BAA - AAA</code></td>
+              <td>0</td>
+              <td class="num">0.0096</td>
+              <td class="num">0.0042</td>
+              <td class="num">0.8733</td>
+              <td class="num">0.000</td>
+              <td class="num">-0.2177</td>
+              <td>Default yield spread between Moody's BAA and AAA corporate bonds (credit risk).</td>
+            </tr>
+            <tr>
+              <td><code>dfr</code></td>
+              <td><span class="pill pill-green">Extended</span></td>
+              <td>Rates &amp; Spreads</td>
+              <td><code>corpr - ltr</code></td>
+              <td>0</td>
+              <td class="num">0.0010</td>
+              <td class="num">0.0251</td>
+              <td class="num">-0.1214</td>
+              <td class="num">0.000</td>
+              <td class="num">0.4025</td>
+              <td>Default return spread (corporate bond return minus long-term government bond return).</td>
+            </tr>
+            <tr>
+              <td><code>ntis</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Issuance &amp; Risk</td>
+              <td><code>ntis</code></td>
+              <td>0</td>
+              <td class="num">0.0103</td>
+              <td class="num">0.0195</td>
+              <td class="num">0.9389</td>
+              <td class="num">0.340</td>
+              <td class="num">-0.0039</td>
+              <td>Net equity expansion (12-month moving sum of net equity issues divided by NYSE market cap).</td>
+            </tr>
+            <tr>
+              <td><code>svar</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Issuance &amp; Risk</td>
+              <td><code>svar</code></td>
+              <td>0</td>
+              <td class="num">0.0063</td>
+              <td class="num">0.0105</td>
+              <td class="num">0.3749</td>
+              <td class="num">0.000</td>
+              <td class="num">-0.4965</td>
+              <td>Stock variance (sum of squared daily S&amp;P 500 returns within the quarter). Heavy right tail (kurtosis = 57.1).</td>
+            </tr>
+            <tr>
+              <td><code>infl</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Macro</td>
+              <td><code>infl_{t-1}</code></td>
+              <td>+1</td>
+              <td class="num">0.0086</td>
+              <td class="num">0.0091</td>
+              <td class="num">0.4237</td>
+              <td class="num">0.169</td>
+              <td class="num">-0.0606</td>
+              <td>CPI inflation rate; lagged 1 quarter for BLS release delay.</td>
+            </tr>
+            <tr>
+              <td><code>ik</code></td>
+              <td><span class="pill pill-blue">Core (10)</span></td>
+              <td>Macro</td>
+              <td><code>ik</code></td>
+              <td>0</td>
+              <td class="num">0.0360</td>
+              <td class="num">0.0030</td>
+              <td class="num">0.9633</td>
+              <td class="num">0.000</td>
+              <td class="num">-0.0046</td>
+              <td>Investment-to-capital ratio (aggregate private nonresidential fixed investment / capital stock).</td>
+            </tr>
+            <tr>
+              <td><code>cay</code></td>
+              <td><span class="pill pill-green">Extended</span></td>
+              <td>Macro</td>
+              <td><code>cay_{t-1}</code></td>
+              <td>+1</td>
+              <td class="num">-0.0000</td>
+              <td class="num">0.0347</td>
+              <td class="num">0.8504</td>
+              <td class="num">0.079</td>
+              <td class="num">-0.0119</td>
+              <td>Consumption–aggregate wealth–labor income cointegrating residual (Lettau &amp; Ludvigson); starts <code>1952Q1</code>.</td>
+            </tr>
+            <tr>
+              <td><code>csp</code></td>
+              <td><span class="pill pill-amber">Screening Only</span></td>
+              <td>Macro / Style</td>
+              <td><code>csp</code></td>
+              <td>0</td>
+              <td class="num">-0.0006</td>
+              <td class="num">0.0017</td>
+              <td class="num">0.9281</td>
+              <td class="num">0.037</td>
+              <td class="num">0.2737</td>
+              <td>Cross-sectional beta-premium (Polk, Thompson, &amp; Vuolteenaho); ends in <code>2002Q4</code> (<em>n</em> = 203).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. All 21 Raw Columns in <code>PredictorData2025.xlsx</code> (<code>Quarterly</code> Sheet)</h2>
+      <p>
+        The <code>Quarterly</code> sheet has 22 columns total: the quarter identifier <code>yyyyq</code> plus 21 raw financial and macroeconomic series.
+        All 21 are loaded by <code>load_quarterly()</code> in <code>src/eqprem/data.py</code>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Raw Column</th>
+              <th class="num">Non-Null Rows</th>
+              <th>First Quarter</th>
+              <th>Last Quarter</th>
+              <th>How Used in Project</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>—</td><td><code>yyyyq</code></td><td class="num">620</td><td>1871Q1</td><td>2025Q4</td><td>Quarter index (converted to pandas <code>PeriodIndex</code>).</td></tr>
+            <tr><td>1</td><td><code>Index</code></td><td class="num">620</td><td>1871Q1</td><td>2025Q4</td><td>S&amp;P 500 price index level; used in <code>dp</code>, <code>dy</code>, <code>ep</code> (also checked as <code>Index_level</code> in screening).</td></tr>
+            <tr><td>2</td><td><code>D12</code></td><td class="num">620</td><td>1871Q1</td><td>2025Q4</td><td>12-month moving sum of S&amp;P 500 dividends; used in <code>dp</code>, <code>dy</code>, <code>de</code>.</td></tr>
+            <tr><td>3</td><td><code>E12</code></td><td class="num">620</td><td>1871Q1</td><td>2025Q4</td><td>12-month moving sum of S&amp;P 500 earnings; used in <code>ep</code> and <code>de</code>.</td></tr>
+            <tr><td>4</td><td><code>b/m</code></td><td class="num">420</td><td>1921Q1</td><td>2025Q4</td><td>Book-to-market ratio &rarr; predictor <code>bm</code>.</td></tr>
+            <tr><td>5</td><td><code>tbl</code></td><td class="num">424</td><td>1920Q1</td><td>2025Q4</td><td>3-month Treasury bill rate &rarr; predictor <code>tbl</code> and <code>tms = lty - tbl</code>.</td></tr>
+            <tr><td>6</td><td><code>AAA</code></td><td class="num">428</td><td>1919Q1</td><td>2025Q4</td><td>Moody's AAA corporate bond yield &rarr; used in <code>dfy = BAA - AAA</code>.</td></tr>
+            <tr><td>7</td><td><code>BAA</code></td><td class="num">428</td><td>1919Q1</td><td>2025Q4</td><td>Moody's BAA corporate bond yield &rarr; used in <code>dfy = BAA - AAA</code>.</td></tr>
+            <tr><td>8</td><td><code>lty</code></td><td class="num">428</td><td>1919Q1</td><td>2025Q4</td><td>Long-term government bond yield &rarr; predictor <code>lty</code> and <code>tms = lty - tbl</code>.</td></tr>
+            <tr><td>9</td><td><code>cay</code></td><td class="num">296</td><td>1952Q1</td><td>2025Q4</td><td>Consumption–wealth ratio &rarr; predictor <code>cay</code> (determines the <code>1952Q2</code> extended start).</td></tr>
+            <tr><td>10</td><td><code>ntis</code></td><td class="num">397</td><td>1926Q4</td><td>2025Q4</td><td>Net equity expansion &rarr; predictor <code>ntis</code>.</td></tr>
+            <tr><td>11</td><td><code>Rfree</code></td><td class="num">619</td><td>1871Q2</td><td>2025Q4</td><td>Quarterly risk-free rate &rarr; target <code>y</code> and <code>rf_next</code>.</td></tr>
+            <tr><td>12</td><td><code>infl</code></td><td class="num">451</td><td>1913Q2</td><td>2025Q4</td><td>CPI inflation &rarr; predictor <code>infl</code> (lagged +1 quarter).</td></tr>
+            <tr><td>13</td><td><code>ltr</code></td><td class="num">400</td><td>1926Q1</td><td>2025Q4</td><td>Long-term government bond return &rarr; predictor <code>ltr</code> and <code>dfr = corpr - ltr</code>.</td></tr>
+            <tr><td>14</td><td><code>corpr</code></td><td class="num">400</td><td>1926Q1</td><td>2025Q4</td><td>Corporate bond return &rarr; used to compute <code>dfr = corpr - ltr</code> (omitted standalone to avoid rank deficiency).</td></tr>
+            <tr><td>15</td><td><code>svar</code></td><td class="num">564</td><td>1885Q1</td><td>2025Q4</td><td>Stock variance &rarr; predictor <code>svar</code>.</td></tr>
+            <tr><td>16</td><td><code>csp</code></td><td class="num">263</td><td>1937Q2</td><td>2002Q4</td><td>Cross-sectional premium &rarr; screened in <code>02b</code>; discontinued by Goyal after <code>2002Q4</code>.</td></tr>
+            <tr><td>17</td><td><code>ik</code></td><td class="num">316</td><td>1947Q1</td><td>2025Q4</td><td>Investment-to-capital ratio &rarr; predictor <code>ik</code> (determines the <code>1947Q1</code> core start).</td></tr>
+            <tr><td>18</td><td><code>CRSP_SPvw</code></td><td class="num">400</td><td>1926Q1</td><td>2025Q4</td><td>S&amp;P 500 value-weighted total return (incl. dividends) &rarr; target <code>y</code> and <code>mkt_next</code>.</td></tr>
+            <tr><td>19</td><td><code>CRSP_SPvwx</code></td><td class="num">400</td><td>1926Q1</td><td>2025Q4</td><td>S&amp;P 500 value-weighted return excluding dividends (loaded for completeness; not used in total-return target).</td></tr>
+            <tr><td>20</td><td><code>D3</code></td><td class="num">152</td><td>1988Q1</td><td>2025Q4</td><td>3-month quarterly dividends (loaded; <code>D12</code> is used for valuation ratios due to full history).</td></tr>
+            <tr><td>21</td><td><code>E3</code></td><td class="num">364</td><td>1935Q1</td><td>2025Q4</td><td>3-month quarterly earnings (loaded; <code>E12</code> is used for <code>ep</code> and <code>de</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        <strong>Why 16 predictors in PCA/OLS instead of all 21 raw columns?</strong>
+        <code>CRSP_SPvw</code> and <code>Rfree</code> form the dependent variable <code>y</code>; <code>CRSP_SPvwx</code>, <code>D3</code>, and <code>E3</code>
+        are alternative return/dividend/earnings series; <code>AAA</code>, <code>BAA</code>, and <code>corpr</code> enter via spreads
+        (<code>dfy = BAA - AAA</code>, <code>dfr = corpr - ltr</code>) to avoid exact linear dependence; and <code>csp</code> ends in <code>2002Q4</code>.
+      </div>
+    </section>
+  </div>
+</body>
+</html>

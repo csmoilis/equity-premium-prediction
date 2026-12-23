@@ -1,9 +1,9 @@
 import numpy as np
 import pandas as pd
 
-from eqprem.evaluation import variance_forecast
-from eqprem.features import PREDICTORS, build_dataset, log_excess_return
-from eqprem.models import TrainOnlyPCA, oos_forecasts
+from pipeline.p03_features import PREDICTORS, build_dataset, log_excess_return
+from pipeline.p07_models import TrainOnlyPCA, oos_forecasts
+from pipeline.p08_evaluation import variance_forecast
 
 
 def test_scaler_and_pca_fitted_on_training_only(raw):
@@ -36,7 +36,7 @@ def test_future_perturbation_does_not_change_past_forecasts(raw):
     ds2.loc[mask, PREDICTORS] = ds2.loc[mask, PREDICTORS] + rng.normal(0, 5, (mask.sum(), len(PREDICTORS)))
     ds2.loc[mask, "y"] = ds2.loc[mask, "y"] * -3
     fc2, _ = oos_forecasts(ds2, PREDICTORS, oos_start="1960Q1")
-    cols = ["yhat_pca_ols", "yhat_kitchen_ols", "yhat_hist_mean", "p_pca_logit", "k"]
+    cols = ["yhat_pca_ols", "yhat_kitchen_ols", "yhat_hist_mean", "k"]
     pd.testing.assert_frame_equal(fc1.loc[fc1.index < cut, cols], fc2.loc[fc2.index < cut, cols])
 
 

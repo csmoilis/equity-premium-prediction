@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 
-from eqprem.features import available_predictors, build_dataset_available
-from eqprem.models import oos_forecasts
+from pipeline.p03_features import available_predictors, build_dataset_available
+from pipeline.p07_models import oos_forecasts
 
 
 def test_early_start_drops_predictors_missing_early(raw):

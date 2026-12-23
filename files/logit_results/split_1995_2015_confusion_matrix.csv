@@ -1,0 +1,4 @@
+,Pred 0 (Mkt <= Rf),Pred 1 (Mkt > Rf),Total
+Actual 0 (Mkt <= Rf),9,0,9
+Actual 1 (Mkt > Rf),33,2,35
+Total,42,2,44

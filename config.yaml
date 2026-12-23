@@ -1,6 +1,6 @@
 # Configuration for the equity premium prediction MVP
 data:
-  path: data/PredictorData2025.xlsx
+  path: files/PredictorData2025.xlsx
   sheet: Quarterly
   start: "1947Q1"          # first predictor quarter (CLI: --start)
   publication_lag: 1       # extra lag (quarters) for infl and E12
@@ -27,4 +27,4 @@ economic:
   variance_window: 20      # quarters of past excess returns for the variance forecast
 
 output:
-  dir: outputs
+  dir: files/outputs

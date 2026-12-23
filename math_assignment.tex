@@ -1,0 +1,432 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+% Colors matching the report theme
+\definecolor{navyheading}{HTML}{1B365D}
+\definecolor{subblue}{HTML}{3A5F8A}
+\definecolor{codebg}{HTML}{F7F9FB}
+\definecolor{codeframe}{HTML}{D8E0E8}
+\definecolor{codegreen}{HTML}{188038}
+\definecolor{codecomment}{HTML}{5A626A}
+\definecolor{outcolor}{HTML}{2C3E50}
+
+% R code listing style
+\lstdefinestyle{rcode}{
+  language=R,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{navyheading},
+  commentstyle=\itshape\color{codecomment},
+  stringstyle=\color{codegreen},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  aboveskip=8pt,
+  belowskip=6pt,
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true
+}
+
+% R console output style
+\lstdefinestyle{rout}{
+  basicstyle=\ttfamily\small\color{outcolor},
+  backgroundcolor=\color{white},
+  frame=leftline,
+  rulecolor=\color{subblue},
+  framesep=6pt,
+  xleftmargin=10pt,
+  aboveskip=4pt,
+  belowskip=8pt,
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true
+}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{\Large Mathematical Written Assignment in Quantitative Methods in Finance}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\vspace{-1.5em}
+
+\section{Introduction}
+
+This report provides answers to the questions in the mathematical written assignment.
+
+Part 1 addresses a three-asset minimum-variance problem using matrix algebra and the Lagrange multiplier method to handle the target return.
+
+Part 2 uses Principal Component Analysis (PCA) on the daily excess returns of 250 S\&P 500 stocks, identifies the number of factors using the Bai and Ng (2002) criteria, links the principal components to the Fama--French (2015) five factors, and estimates CBOE's alpha within both a PC factor model and under the Fama--French five-factor model.
+
+Every computation is performed in R using base functions and matrix algebra, in accordance with the techniques presented in the lectures (matrix systems and \texttt{solve()}, \texttt{eigen()}, quadratic programming with \texttt{solve.QP()}, OLS in matrix form, $t$- and $F$-tests, White and LM diagnostic tests, and robust standard errors). No user-defined functions are used; the only external function is the course-provided \texttt{bai\_ng\_factors()}, as required in Question 2.3.
+
+\section{Constrained Optimization Problem Applied to a Portfolio}
+
+\subsection{Question 1.1 --- The Lagrangian approach}
+
+The investor chooses $w_A, w_B, w_C$ to minimize the portfolio variance $\sigma_P^2$ in Equation (1), subject to two equality constraints: the target-return constraint (4) and the budget constraint (5). Because the constraints are equalities, the method of Lagrange multipliers can be applied. The procedure is:
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=0.5em]
+  \item Write each constraint in the form $g(\mathbf{w}) = 0$:
+  \[
+    w_A E[R_A] + w_B E[R_B] + w_C E[R_C] - \mu^* = 0
+    \quad \text{and} \quad
+    w_A + w_B + w_C - 1 = 0.
+  \]
+
+  \item Form the Lagrangian by subtracting from the objective each constraint multiplied by its own Lagrange multiplier ($\lambda_1, \lambda_2$):
+  \[
+    \begin{aligned}
+      \mathcal{L}(w_A, w_B, w_C, \lambda_1, \lambda_2)
+      &= w_A^2 \sigma_A^2 + w_B^2 \sigma_B^2 + w_C^2 \sigma_C^2
+         + 2 w_A w_B \sigma_{AB} + 2 w_A w_C \sigma_{AC} + 2 w_B w_C \sigma_{BC} \\
+      &\quad - \lambda_1 \bigl(w_A E[R_A] + w_B E[R_B] + w_C E[R_C] - \mu^*\bigr) \\
+      &\quad - \lambda_2 (w_A + w_B + w_C - 1).
+    \end{aligned}
+  \]
+
+  \item Take the partial derivatives of $\mathcal{L}$ with respect to all five arguments and set them equal to zero (first-order conditions, FOCs):
+  \[
+    \begin{aligned}
+      \frac{\partial \mathcal{L}}{\partial w_A} &= 2 w_A \sigma_A^2 + 2 w_B \sigma_{AB} + 2 w_C \sigma_{AC} - \lambda_1 E[R_A] - \lambda_2 = 0, \\
+      \frac{\partial \mathcal{L}}{\partial w_B} &= 2 w_B \sigma_B^2 + 2 w_A \sigma_{AB} + 2 w_C \sigma_{BC} - \lambda_1 E[R_B] - \lambda_2 = 0, \\
+      \frac{\partial \mathcal{L}}{\partial w_C} &= 2 w_C \sigma_C^2 + 2 w_A \sigma_{AC} + 2 w_B \sigma_{BC} - \lambda_1 E[R_C] - \lambda_2 = 0, \\
+      \frac{\partial \mathcal{L}}{\partial \lambda_1} &= -\bigl(w_A E[R_A] + w_B E[R_B] + w_C E[R_C] - \mu^*\bigr) = 0, \\
+      \frac{\partial \mathcal{L}}{\partial \lambda_2} &= -(w_A + w_B + w_C - 1) = 0.
+    \end{aligned}
+  \]
+
+  \item Solve the system of five equations in the five unknowns ($w_A, w_B, w_C, \lambda_1, \lambda_2$) simultaneously. Since the objective is quadratic and the constraints are linear, the FOCs are linear, so the system can be written as $\mathbf{A}\mathbf{x} = \mathbf{b}$ and solved as $\mathbf{x}^* = \mathbf{A}^{-1}\mathbf{b}$. The solution is the candidate optimum (it is a minimum because the covariance matrix is positive definite, so the objective is convex).
+\end{enumerate}
+
+\textbf{The function of the constraints:} Differentiating with respect to the multipliers merely reproduces the constraints, meaning that any stationary point of $\mathcal{L}$ will satisfy them automatically. The budget constraint guarantees that all wealth is invested (the weights sum to one), so the problem concerns how to allocate a given amount of wealth. The target-return constraint requires the portfolio to earn exactly $\mu^*$; absent this constraint, the solution would be the global minimum-variance portfolio. Each multiplier represents the shadow price of its constraint: $\lambda_1$ is the marginal rise in minimum variance resulting from a one-unit increase in the required return $\mu^*$, while $\lambda_2$ is the marginal effect of relaxing the budget constraint.
+
+\subsection{Question 1.2 --- Numerical solution with matrices}
+
+The estimated inputs are $\sigma_A^2 = 9$, $\sigma_B^2 = 16$, $\sigma_C^2 = 25$, $\sigma_{AB} = 6$, $\sigma_{AC} = 6$, $\sigma_{BC} = -4$, $E[\mathbf{R}] = (6, 10, 14)'$, and $\mu^* = 11$.
+
+\textbf{Step 1 --- Inputs and covariance matrix.}
+
+\begin{lstlisting}[style=rcode]
+sA2 <- 9;  sB2 <- 16; sC2 <- 25
+sAB <- 6;  sAC <- 6;  sBC <- -4
+ER      <- c(6, 10, 14)
+mu_star <- 11
+
+Sigma <- matrix(c(sA2, sAB, sAC,
+                  sAB, sB2, sBC,
+                  sAC, sBC, sC2), nrow = 3, byrow = TRUE,
+                dimnames = list(c("A","B","C"), c("A","B","C")))
+Sigma
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+##   A  B  C
+## A 9  6  6
+## B 6 16 -4
+## C 6 -4 25
+\end{lstlisting}
+
+\begin{lstlisting}[style=rcode]
+eigen(Sigma)$values    # all positive -> Sigma is positive definite
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+## [1] 27.3988 19.4215  3.1797
+\end{lstlisting}
+
+All eigenvalues of $\Sigma$ are positive, so $\Sigma$ is positive definite, $\sigma_P^2 = \mathbf{w}'\Sigma\mathbf{w}$ is strictly convex, and a stationary point of the Lagrangian is the unique minimum.
+
+\textbf{Step 2 --- Lagrangian with the numbers inserted.}
+\[
+  \begin{aligned}
+    \mathcal{L} &= 9w_A^2 + 16w_B^2 + 25w_C^2 + 12w_A w_B + 12w_A w_C - 8w_B w_C \\
+    &\quad - \lambda_1(6w_A + 10w_B + 14w_C - 11) - \lambda_2(w_A + w_B + w_C - 1).
+  \end{aligned}
+\]
+
+\textbf{Step 3 --- First-order conditions.}
+\[
+  \begin{aligned}
+    18w_A + 12w_B + 12w_C - 6\lambda_1 - \lambda_2 &= 0, \\
+    12w_A + 32w_B - 8w_C - 10\lambda_1 - \lambda_2 &= 0, \\
+    12w_A - 8w_B + 50w_C - 14\lambda_1 - \lambda_2 &= 0, \\
+    6w_A + 10w_B + 14w_C &= 11, \\
+    w_A + w_B + w_C &= 1.
+  \end{aligned}
+\]
+
+\textbf{Step 4 --- Matrix form $\mathbf{A}\mathbf{x} = \mathbf{b}$.} In matrix notation the FOCs are
+\[
+  \underbrace{\begin{pmatrix}
+    2\Sigma & -\boldsymbol{\mu} & -\mathbf{1} \\
+    \boldsymbol{\mu}' & 0 & 0 \\
+    \mathbf{1}' & 0 & 0
+  \end{pmatrix}}_{\mathbf{A}}
+  \underbrace{\begin{pmatrix}
+    \mathbf{w} \\
+    \lambda_1 \\
+    \lambda_2
+  \end{pmatrix}}_{\mathbf{x}}
+  =
+  \underbrace{\begin{pmatrix}
+    \mathbf{0} \\
+    \mu^* \\
+    1
+  \end{pmatrix}}_{\mathbf{b}}.
+\]
+
+\begin{lstlisting}[style=rcode]
+ones <- rep(1, 3)
+A <- rbind(cbind(2 * Sigma, -ER, -ones),
+           c(ER,   0, 0),
+           c(ones, 0, 0))
+b <- c(0, 0, 0, mu_star, 1)
+dimnames(A) <- list(c("dL/dwA","dL/dwB","dL/dwC","dL/dl1","dL/dl2"),
+                    c("wA","wB","wC","lambda1","lambda2"))
+A
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+##        wA wB wC lambda1 lambda2
+## dL/dwA 18 12 12      -6      -1
+## dL/dwB 12 32 -8     -10      -1
+## dL/dwC 12 -8 50     -14      -1
+## dL/dl1  6 10 14       0       0
+## dL/dl2  1  1  1       0       0
+\end{lstlisting}
+
+\begin{lstlisting}[style=rcode]
+b
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+## [1]  0  0  0 11  1
+\end{lstlisting}
+
+\begin{lstlisting}[style=rcode]
+det(A)     # non-zero -> A is invertible and the solution is unique
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+## [1] 3264
+\end{lstlisting}
+
+\textbf{Step 5 --- Solve $\mathbf{x} = \mathbf{A}^{-1}\mathbf{b}$.}
+
+\begin{lstlisting}[style=rcode]
+x_star <- solve(A) %*% b
+rownames(x_star) <- colnames(A)
+round(x_star, 6)
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+##            [,1]
+## wA       0.1250
+## wB       0.5000
+## wC       0.3750
+## lambda1  0.4375
+## lambda2 10.1250
+\end{lstlisting}
+
+\begin{lstlisting}[style=rcode]
+w_star <- setNames(x_star[1:3], c("wA","wB","wC"))
+c(sum_weights = sum(w_star), expected_return = sum(w_star * ER))  # constraints hold
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+##     sum_weights expected_return
+##               1              11
+\end{lstlisting}
+
+\textbf{Step 6 --- Portfolio variance}, computed both from Equation (1) and from the quadratic form $\mathbf{w}'\Sigma\mathbf{w}$:
+
+\begin{lstlisting}[style=rcode]
+var_P_scalar <- w_star[1]^2*sA2 + w_star[2]^2*sB2 + w_star[3]^2*sC2 +
+                2*w_star[1]*w_star[2]*sAB + 2*w_star[1]*w_star[3]*sAC +
+                2*w_star[2]*w_star[3]*sBC
+var_P <- as.numeric(t(w_star) %*% Sigma %*% w_star)
+c(variance_eq1 = unname(var_P_scalar), variance_matrix = var_P, std_dev = sqrt(var_P))
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+##    variance_eq1 variance_matrix         std_dev
+##         7.46875         7.46875         2.73290
+\end{lstlisting}
+
+\textbf{Result and interpretation:} The optimal weights are $w_A^* = 0.125$, $w_B^* = 0.5$, and $w_C^* = 0.375$, with Lagrange multipliers $\lambda_1 = 0.4375$ and $\lambda_2 = 10.125$. The minimum portfolio variance is $\sigma_P^{2*} = 7.46875$ (standard deviation $2.7329$). Half of the wealth goes to asset B, which has an intermediate return and, importantly, a negative covariance with asset C ($\sigma_{BC} = -4$); combining B and C therefore diversifies risk strongly. Asset C receives $37.5\%$ because it is needed to lift the expected return to $11$, and A receives only $12.5\%$ because, although it has the lowest variance, it has a low return and is positively correlated with both other assets. The portfolio variance ($7.47$) is below the variance of every individual asset, including the least risky asset A ($9$), which illustrates the benefit of diversification. The multiplier $\lambda_1 = 0.4375$ indicates that raising the target return by one percentage point would increase the minimum variance by approximately $0.44$ units (locally).
+
+Figure~\ref{fig:frontier} shows the minimum-variance frontier obtained by solving the same linear system for a grid of target returns.
+
+\begin{lstlisting}[style=rcode]
+mu_grid  <- seq(6, 14, by = 0.1)
+var_grid <- numeric(length(mu_grid))
+for (i in seq_along(mu_grid)) {
+  w_i <- solve(A, c(0, 0, 0, mu_grid[i], 1))[1:3]
+  var_grid[i] <- t(w_i) %*% Sigma %*% w_i
+}
+plot(sqrt(var_grid), mu_grid, type = "l", lwd = 2,
+     xlab = "Portfolio standard deviation", ylab = "Expected return",
+     main = "Minimum-variance frontier (3 assets)",
+     xlim = c(min(sqrt(var_grid)), 5.3))
+points(sqrt(diag(Sigma)), ER, pch = 19, col = "blue")
+text(sqrt(diag(Sigma)), ER, c("A","B","C"), pos = 4)
+points(sqrt(var_P), mu_star, pch = 17, col = "red", cex = 1.6)
+text(sqrt(var_P), mu_star, expression(mu^"*" == 11), pos = 2, col = "red")
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{minimum_variance_frontier.png}
+  \caption{Minimum-variance frontier for the three assets; the red triangle is the optimal portfolio with target return 11.}
+  \label{fig:frontier}
+\end{figure}
+
+\subsection{Question 1.3 --- No-short-selling constraint}
+
+All three unconstrained optimal weights are strictly positive ($0.125$, $0.5$, $0.375$). The no-short-selling constraint $w_i \ge 0$ is therefore not binding: the unconstrained optimum already lies inside the feasible set defined by (6). Since adding a constraint that the optimum already satisfies cannot change the minimiser of a convex problem, we would expect identical weights and variance. A difference would arise only if some unconstrained weight were negative (i.e.\ if the investor wanted to short an asset to finance a larger position in another).
+
+As a check (not required), the problem is solved numerically by quadratic programming with \texttt{solve.QP()} (Lecture 3), adding $w_i \ge 0$:
+
+\begin{lstlisting}[style=rcode]
+Amat_qp <- t(rbind(ones, ER, diag(3)))   # one constraint per column
+bvec_qp <- c(1, mu_star, rep(0, 3))
+qp <- solve.QP(Dmat = 2 * Sigma, dvec = rep(0, 3),
+               Amat = Amat_qp, bvec = bvec_qp, meq = 2)
+rbind(unconstrained = w_star, no_short_selling = qp$solution)
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+##                     wA  wB    wC
+## unconstrained    0.125 0.5 0.375
+## no_short_selling 0.125 0.5 0.375
+\end{lstlisting}
+
+\begin{lstlisting}[style=rcode]
+c(variance_no_short = qp$value)
+\end{lstlisting}
+
+\begin{lstlisting}[style=rout]
+## variance_no_short
+##           7.46875
+\end{lstlisting}
+
+\section{Principal Components Analysis and Methodology}
+\textit{Empirical Study: Quarterly S\&P 500 Equity Premium Predictability Using OLS and PCA}
+
+\subsection{Research Goal, Theme, and Empirical Architecture}
+
+Predicting returns on the S\&P 500 index is fundamentally distinct from inference in a controlled experimental setting. Financial markets generate observational time series in which the true data-generating process (DGP) is unobservable, index prices exhibit persistent non-stationary trends, and short-horizon equity returns are dominated by unexpected cash-flow and discount-rate shocks. The overarching goal of this study is therefore to evaluate whether financial, valuation, risk, and macroeconomic indicators observed in a given quarter contain genuine, out-of-sample predictive information for the subsequent quarter's S\&P 500 equity premium---and whether condensing common variation into latent factors improves forecasting accuracy relative to both standard linear regressions and an unconditional historical-average benchmark (Goyal, Welch, \& Zafirov, 2024; Campbell \& Thompson, 2008).
+
+Rather than replacing the Goyal, Welch, and Zafirov (2024) framework, this study adopts their homologous bivariate predictive-regression design, split-half stability diagnostics, and Campbell--Thompson out-of-sample evaluation as the core benchmark, and extends it in a two-layer empirical architecture with Principal Component Analysis (PCA) and Principal Component Regression (PCR). In the first layer, each of the twenty-one quarterly variables in \texttt{PredictorData2025.xlsx} is evaluated individually under strict real-time discipline to establish whether standalone predictors exhibit the same parameter instability and episode sensitivity documented in the literature. In the second layer, the methodology tests whether compressing those strongly co-moving macro-financial series into a parsimonious set of orthogonal latent factors overcomes multicollinearity and estimation noise relative to both bivariate benchmarks and an unrestricted multivariate Ordinary Least Squares (OLS) specification (Bai \& Ng, 2002; Kelly, Pruitt, \& Su, 2019). Across both layers, every econometric step responds to a specific failure mode of return prediction---progressing seamlessly from stationary data alignment and persistence screening to OLS estimation, formal diagnostic and bootstrap inference, factor extraction, and recursive expanding-window out-of-sample and portfolio evaluation (Brandt et al., 2005; Clark \& McCracken, 2001; Goyal \& Santa-Clara, 2003; Goyal \& Saretto, 2025).
+
+\subsection{Step 1: Data, Frequency Alignment, and Variable Selection}
+
+The first step addresses why raw S\&P 500 index price levels cannot be modeled directly in predictive regressions. Standard asset-pricing and econometric estimators rely on stochastic stability without deterministic or stochastic trends, whereas equity index prices drift upward over time and violate stationarity requirements. Using the quarterly sheet of \texttt{PredictorData2025.xlsx}---a twenty-one-variable dataset extending the Goyal and Welch (2008) predictive-regression tradition through 2025---we define the dependent variable as the quarterly S\&P 500 log excess return over the risk-free Treasury bill rate (\texttt{Rfree}):
+\[
+  r_{t+1}^{e} = \ln\!\left(\frac{P_{t+1} + D_{t+1}}{P_t}\right) - \ln(1 + R_{f,t+1}).
+\]
+
+Differencing and continuous compounding remove price trends and place the target on a stationary footing suitable for predictive inference. Matching predictors observed at quarter $t$ to excess returns realized in quarter $t+1$ follows the homologous quarterly specification recommended by Goyal, Welch, and Zafirov (2024), avoiding the overlapping-return distortions that inflate test statistics when multi-period returns are regressed on higher-frequency signals.
+
+Variable selection within this twenty-one-series universe is anchored in economic theory rather than ad-hoc data mining. Valuation ratios (such as dividend-price, dividend-yield, earnings-price, and book-to-market), interest rates, credit and term spreads (including the Treasury-bill rate, long-term yield and bond return, corporate bond yields, default spread, and term spread), net equity issuance, and macroeconomic controls (including inflation, the investment-capital ratio, the consumption-wealth ratio, and the cross-sectional premium) capture distinct facets of discount rates, funding conditions, and business-cycle states. Volatility and dispersion measures are treated with particular care because market-level variance does not necessarily convey the same information as broader stock variance or idiosyncratic risk, which can reflect background risk, investor heterogeneity, or equity-as-a-call-option mechanics and therefore requires controlling for business-cycle indicators and liquidity or turnover considerations (Goyal \& Santa-Clara, 2003). Finally, every transformation, rolling filter, standardization rule, and sample split respects the real-time information set available at or before quarter $t$, preventing look-ahead bias and pairing full-sample estimates with subsample and split-half regime checks so that conclusions are not driven by a single historical episode (Campbell \& Thompson, 2008; Goyal \& Saretto, 2025; Goyal, Welch, \& Zafirov, 2024).
+
+\subsection{Step 2: Descriptive Statistics, Stationarity, and Preliminary Screening}
+
+Before estimating any predictive equation for the S\&P 500, preliminary analysis diagnoses the distributional and time-series properties that govern downstream estimation risk. Computing means, medians, standard deviations, extrema, skewness, and kurtosis exposes heavy tails, outlier episodes, and scale disparities across the twenty-one quarterly series---especially in variance and volatility measures, where transformations may stabilize dispersion (Goyal \& Santa-Clara, 2003). Inspecting time-series plots, autocorrelation functions, first-order autoregressive persistence metrics, and Augmented Dickey--Fuller (ADF) unit-root tests directly guards against a well-known asset-pricing distortion: when persistent financial predictors experience innovations correlated with contemporaneous stock returns, finite-sample OLS coefficients can exhibit upward bias and conventional $t$-statistics can overstate predictability (Goyal \& Santa-Clara, 2003). Finally, a pairwise correlation matrix previews informational overlap across the predictors, flagging multicollinearity early and establishing the empirical motivation for PCA.
+
+\subsection{Step 3: Ordinary Least Squares (OLS) Predictive Regressions}
+
+Ordinary Least Squares (OLS) serves as the foundational benchmark because it is transparent, interpretable, and directly maps econometric estimation onto the conditional expectation of next-quarter excess returns given the current state of the economy. To implement the first layer of our design---replicating the homologous benchmark of Goyal, Welch, and Zafirov (2024)---we estimate separate bivariate predictive regressions for each candidate predictor $X_{i,t}$ without ad-hoc control selection:
+\[
+  r_{t+1}^{e} = \alpha + \beta_i X_{i,t} + \varepsilon_{t+1}.
+\]
+
+We then estimate a joint multivariate predictive regression across the selected predictor set to evaluate whether individual variables retain explanatory power once other macro-financial indicators are held constant:
+\[
+  r_{t+1}^{e} = \alpha + \sum_{i=1}^{k} \beta_i X_{i,t} + \varepsilon_{t+1},
+\]
+where $r_{t+1}^{e}$ is the next-quarter S\&P 500 excess return, $\alpha$ is the intercept, $X_{i,t}$ denotes predictor $i$ observed at quarter $t$, $\beta_i$ is the slope coefficient, $\varepsilon_{t+1}$ is the error term, and $k$ is the number of included predictors. Because unrestricted regressions estimated on noisy equity returns and finite samples can yield economically perverse signs or overfit historical quirks, standard fit metrics ($t$-tests, $F$-tests, $p$-values, confidence intervals, $R^2$, and adjusted $R^2$) are paired with business-cycle controls, split-half sign stability checks, and theoretically motivated sign restrictions (Campbell \& Thompson, 2008; Goyal \& Santa-Clara, 2003; Goyal, Welch, \& Zafirov, 2024).
+
+\subsection{Step 4: Diagnostic Tests, Assumptions, and Robust Inference}
+
+In empirical asset pricing, reporting OLS slopes without auditing classical assumptions risks drawing false confidence from spurious test statistics. Functional form and linearity are therefore evaluated via residual plots, quadratic terms in predictors or components, and the Ramsey RESET test using powers of fitted values $(\hat{r}_{t+1}^{2}, \hat{r}_{t+1}^{3})$ to verify that linear specifications do not omit material curvature. Multicollinearity in multivariate regressions is quantified using Variance Inflation Factors (VIF), documenting how correlated macro-financial series inflate standard errors and destabilize individual slope estimates even when joint fit appears reasonable.
+
+Error-term dynamics are particularly critical because equity returns exhibit volatility clustering and shifting macroeconomic regimes. Breusch--Pagan and White tests evaluate whether conditional error variance is constant or heteroscedastic, the Breusch--Godfrey Lagrange multiplier test---preferred over the Durbin--Watson statistic---assesses residual autocorrelation across quarters, and the Jarque--Bera test evaluates residual skewness and kurtosis relative to normality. Crucially, heteroscedasticity and serial correlation do not invalidate the consistency of OLS point estimates under maintained identification conditions, but they render conventional homoscedastic covariance formulas unreliable. Retaining OLS point estimates while substituting Newey--West HAC standard errors restores valid asymptotic inference (Goyal \& Santa-Clara, 2003; Goyal, Welch, \& Zafirov, 2024). Because predictor persistence, high return noise, and non-normality can still distort finite-sample $t$-ratios, asymptotic errors are supplemented with residual-resampling bootstrap $p$-values simulated under a null of no predictability---preserving predictor persistence dynamics---to guard against small-sample distortions (Goyal \& Santa-Clara, 2003).
+
+\subsection{Step 5: Dimensionality Reduction via PCA and PCR (Extension to GWZ, 2024)}
+
+Whereas Goyal, Welch, and Zafirov (2024) conclude their primary diagnosis at the level of individual bivariate predictors---documenting widespread instability and out-of-sample fragility---the second layer of our methodology extends that benchmark through Principal Component Analysis (PCA) and Principal Component Regression (PCR). Because the twenty-one macroeconomic and financial indicators in \texttt{PredictorData2025.xlsx} co-move strongly over the business cycle, estimating an unrestricted multivariate OLS model invites severe collinearity, inflated parameter variance, and out-of-sample breakdown. PCA resolves this bottleneck by standardizing every predictor to zero mean and unit variance---preventing measurement units from dictating factor dominance---and decomposing the sample correlation matrix $\hat{\Sigma} = \frac{1}{T-1} Z'Z = V \Lambda V'$ into mutually orthogonal latent components $P = ZV$ (Kelly, Pruitt, \& Su, 2019). Retaining $m < k$ components according to variance shares $(\lambda_j / \sum_i \lambda_i)$, scree inspection, economic interpretability, and Bai and Ng (2002) information criteria preserves pervasive macro-financial signal while discarding idiosyncratic noise, after which PCR forecasts next-quarter S\&P 500 excess returns via OLS:
+\[
+  r_{t+1}^{e} = \alpha + \sum_{j=1}^{m} \gamma_j PC_{j,t} + \varepsilon_{t+1}.
+\]
+
+Because principal components are statistical constructs lacking automatic economic labels, eigenvector loadings, correlations with observed series, and auxiliary regressions are inspected to interpret what each factor captures. To maintain complete parity with the Goyal, Welch, and Zafirov (2024) benchmark, all predictor standardizations and eigenvector loadings are re-estimated strictly inside each expanding window during out-of-sample evaluation. At the same time, the study explicitly recognizes the methodological boundary between static, unconditional PCA---which imposes time-invariant loadings---and conditional or dynamic factor frameworks such as Instrumented Principal Components Analysis (IPCA), which allow factor betas to evolve with economic states (Goyal \& Saretto, 2025; Kelly, Pruitt, \& Su, 2019).
+
+\subsection{Step 6: Out-of-Sample Evaluation and Economic Significance}
+
+Consistent with Goyal, Welch, and Zafirov (2024), the decisive test for both the bivariate benchmarks and the PCA/PCR extension is whether predictive relationships survive real-time deployment rather than merely fitting historical quarters in hindsight. Under a recursive expanding-window design, regressions, standardizations, and PCA loadings are re-estimated at each forecast origin $t$ using strictly information available up to quarter $t$, ensuring future data never leak into past predictions (Goyal, Welch, \& Zafirov, 2024; Goyal \& Saretto, 2025). Alongside in-sample $R^2$ and adjusted $R^2$, out-of-sample accuracy is assessed via Root Mean Squared Error (RMSE), Mean Absolute Error (MAE), Clark and McCracken (2001) MSE-$F$ tests, and cumulative squared-error difference curves across subperiods and regimes. Following Campbell and Thompson (2008), we impose the non-negativity restriction $\hat{r}_{t+1}^{CT} = \max(0, \hat{r}_{t+1}^{e})$ when computing the out-of-sample coefficient of determination against the prevailing historical-average benchmark:
+\[
+  R_{OS}^{2} = 1 - \frac{\sum_{t} \left(r_{t+1}^{e} - \hat{r}_{t+1}^{CT}\right)^{2}}{\sum_{t} \left(r_{t+1}^{e} - \bar{r}_{t+1}^{e}\right)^{2}}.
+\]
+
+Imposing this restriction reflects fundamental asset-pricing discipline: a rational investor would not act upon a negative expected equity premium forecast in real time, and truncating perverse predictions lowers forecast variance by more than it introduces bias (Campbell \& Thompson, 2008). Finally, statistical accuracy is mapped into economic significance by translating forecasts into quarterly equity versus Treasury-bill allocation rules subject to realistic portfolio constraints, evaluating annualized returns, volatility, and certainty equivalent utility gains relative to both the historical-average rule and an all-equity-all-the-time benchmark (Campbell \& Thompson, 2008; Goyal, Welch, \& Zafirov, 2024). Interpreting those portfolio outcomes alongside parameter uncertainty, learning, and hedging motives closes the loop between econometric rigor and investor welfare (Brandt et al., 2005).
+
+\subsection{Econometric Assumptions and Identification Conditions}
+
+Rigorous empirical inference in time-series asset pricing requires distinguishing precisely between assumptions that are necessary for identification and consistency, those that are testable against the sample data, and those that affect only the covariance matrix of the estimator and may therefore be relaxed via asymptotic corrections. First, covariance stationarity and ergodicity require that the dependent variable and predictors exhibit time-invariant unconditional means, finite variances, and autocovariances that depend solely on lag length and decay sufficiently rapidly to permit laws of large numbers and central limit theorems. Unlike cross-sectional random sampling, time-series stationarity is strictly non-negotiable: violating it induces spurious regressions with divergent $t$-statistics and inconsistent slopes. We verify this condition through visual inspection, autocorrelation decay profiles, and Augmented Dickey--Fuller unit-root tests, motivating the transformation of raw S\&P 500 index prices into log excess returns prior to estimation. Second, linearity in parameters assumes that the conditional expectation function is affine in the unknown parameter vector. Although nonlinear transformations of state variables remain admissible within linear-in-parameters estimation, potential functional-form misspecification is audited using quadratic augmentations and the Ramsey RESET test. Third, correct specification maintains that the conditioning set omits no relevant state variable correlated with both included predictors and future returns; because true omitted variables are unobserved, this condition cannot be conclusively tested and must instead be defended through asset-pricing theory, business-cycle controls, and sensitivity checks across subperiods.
+
+Fourth, full column rank (no perfect collinearity) requires that no regressor can be expressed as an exact linear combination of the remaining regressors and intercept, ensuring that the sample Gram matrix $X'X$ is invertible. While exact singularity is trivially detected during estimation, severe imperfect multicollinearity---which preserves unbiasedness and consistency but inflates asymptotic estimator variance through elevated Variance Inflation Factors---poses a first-order empirical hazard in macro-financial panels and directly motivates our PCA/PCR extension. Fifth, predeterminedness and contemporaneous exogeneity require that the forecast error satisfies $E[\varepsilon_{t+1}] = 0$ and $\operatorname{Cov}(X_{i,t}, \varepsilon_{t+1}) = 0$ for all predictors, ensuring that the fitted equation recovers the conditional mean $E[r_{t+1}^{e} \mid X_t]$ rather than a confounded projection. Because OLS residuals are orthogonal to the regressor space by construction, exogeneity is fundamentally untestable without external instruments; it is therefore anchored in economic reasoning and strict quarter $t$ to $t+1$ timing discipline. Importantly, even when contemporaneous exogeneity holds asymptotically, finite-sample correlation between predictor innovations and unexpected returns (e.g., for persistent valuation ratios) can induce small-sample bias, which we address via residual-resampling bootstrap inference under the null of no predictability (Goyal \& Santa-Clara, 2003).
+
+Sixth, spherical disturbances require conditional homoscedasticity, $\operatorname{Var}(\varepsilon_{t+1} \mid X_t) = \sigma^2$, and zero serial correlation, $\operatorname{Cov}(\varepsilon_{t+1}, \varepsilon_{t+1-l}) = 0$ for all $l \ge 1$. Unlike stationarity and exogeneity, this condition is both directly testable---via Breusch--Pagan, White, and Breusch--Godfrey Lagrange multiplier tests---and fully relaxable: under maintained identification conditions, heteroscedasticity and mild autocorrelation leave OLS point estimators consistent, invalidating only conventional Gauss--Markov covariance formulas. Replacing classical standard errors with Newey--West heteroscedasticity- and autocorrelation-consistent (HAC) estimators restores valid asymptotic inference, while distributional normality (assessed via Jarque--Bera statistics) is not required for consistency because large-sample inference relies on central limit approximations. Finally, extending the framework to PCA and PCR introduces approximate factor-model identification conditions (Bai \& Ng, 2002): the common factors must each contribute non-negligibly to cross-sectional variance so that the signal eigenvalues diverge relative to the idiosyncratic spectrum, idiosyncratic errors may exhibit weak serial and cross-sectional dependence without imposing normality, and bounded higher-order moments ensure that estimated principal components consistently span the latent factor space (up to orthonormal rotation) as both sample size and cross-sectional dimension expand.
+
+\subsection{Summary of the Empirical Methodology}
+
+This section outlines the empirical methodology used to analyse the determinants of the quarterly S\&P 500 equity premium and to evaluate whether financial, valuation, risk, and macroeconomic indicators contain genuine, out-of-sample predictive information relative to an unconditional historical-average benchmark. Anchored in the homologous bivariate framework of Goyal, Welch, and Zafirov (2024) and extended with PCA and PCR on the twenty-one-variable quarterly \texttt{PredictorData2025.xlsx} dataset, the architecture is constructed as a continuous chain of econometric steps tailored to the realities of equity return prediction---namely non-stationary index prices, noisy short-horizon returns, persistent predictors, strong macro-financial co-movement, and overfitting risk (Goyal, Welch, \& Zafirov, 2024).
+
+The workflow begins by converting raw S\&P 500 index prices into stationary log excess returns and aligning all candidate predictors strictly from quarter $t$ to quarter $t+1$ to eliminate trends, overlapping-horizon distortions, and look-ahead bias. Preliminary distributional, autocorrelation, and unit-root screening then diagnoses heavy tails, persistence, and overlapping information across the twenty-one series prior to estimation (Goyal \& Santa-Clara, 2003). Building on this foundation, homologous bivariate and multivariate OLS regressions establish transparent benchmarks reinforced by business-cycle controls, split-half stability checks, and theoretical sign restrictions. Formal econometric assumptions are explicitly stated and audited via functional-form, multicollinearity, heteroscedasticity, serial correlation, and normality tests, paired with Newey--West HAC standard errors and residual-resampling bootstrap $p$-values for robust inference (Goyal \& Santa-Clara, 2003). As the primary methodological extension beyond Goyal, Welch, and Zafirov (2024), PCA and PCR compress shared macro-financial variation into orthogonal latent factors under approximate factor-model conditions, mitigating collinearity and estimation noise while acknowledging the boundary between static PCA and conditional factor structures (Bai \& Ng, 2002; Goyal \& Saretto, 2025; Kelly, Pruitt, \& Su, 2019). Finally, recursive expanding-window out-of-sample evaluation---incorporating the Campbell and Thompson (2008) non-negativity restriction ($R_{OS}^2$), RMSE, MAE, Clark and McCracken (2001) MSE-$F$ tests, and constrained portfolio allocation---tests whether statistical predictability survives real-time deployment and delivers economically meaningful value to investors (Brandt et al., 2005; Campbell \& Thompson, 2008; Clark \& McCracken, 2001).
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+\begin{itemize}[leftmargin=1.5em, label={}, itemsep=0.45em]
+  \item \hspace{-1.5em}Bai, J., \& Ng, S. (2002). Determining the number of factors in approximate factor models. \textit{Econometrica}, 70(1), 191--221.
+
+  \item \hspace{-1.5em}Brandt, M. W., Goyal, A., Santa-Clara, P., \& Stroud, J. R. (2005). A simulation approach to dynamic portfolio choice with an application to learning about return predictability. \textit{The Review of Financial Studies}, 18(3), 831--873.
+
+  \item \hspace{-1.5em}Campbell, J. Y., \& Thompson, S. B. (2008). Predicting excess stock returns out of sample: Can anything beat the historical average? \textit{The Review of Financial Studies}, 21(4), 1509--1531.
+
+  \item \hspace{-1.5em}Clark, T. E., \& McCracken, M. W. (2001). Tests of equal forecast accuracy and encompassing for nested models. \textit{Journal of Econometrics}, 105(1), 85--110.
+
+  \item \hspace{-1.5em}Goyal, A., \& Santa-Clara, P. (2003). Idiosyncratic risk matters! \textit{The Journal of Finance}, 58(3), 975--1007.
+
+  \item \hspace{-1.5em}Goyal, A., \& Saretto, A. (2025). Can equity option returns be explained by a factor model? IPCA says yes. \textit{The Review of Financial Studies}, 38(6), 1783--1821.
+
+  \item \hspace{-1.5em}Goyal, A., \& Welch, I. (2008). A comprehensive look at the empirical performance of equity premium prediction. \textit{The Review of Financial Studies}, 21(4), 1455--1508.
+
+  \item \hspace{-1.5em}Goyal, A., Welch, I., \& Zafirov, A. (2024). A comprehensive 2022 look at the empirical performance of equity premium prediction. \textit{The Review of Financial Studies}, 37(11), 3490--3557.
+
+  \item \hspace{-1.5em}Kelly, B. T., Pruitt, S., \& Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. \textit{Journal of Financial Economics}, 134(3), 501--524.
+\end{itemize}
+
+\end{document}

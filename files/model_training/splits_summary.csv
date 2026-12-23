@@ -1,0 +1,5 @@
+split,train_period,test_period,train_target_start,train_target_end,test_target_start,test_target_end,n_train,n_test,train_file,test_file
+split_1980_2000,1980-2000,2000-2025,1980Q1,1999Q4,2000Q1,2025Q4,80,104,split_1980_2000_train.csv,split_1980_2000_test.csv
+split_1985_2005,1985-2005,2005-2025,1985Q1,2004Q4,2005Q1,2025Q4,80,84,split_1985_2005_train.csv,split_1985_2005_test.csv
+split_1990_2010,1990-2010,2010-2025,1990Q1,2009Q4,2010Q1,2025Q4,80,64,split_1990_2010_train.csv,split_1990_2010_test.csv
+split_1995_2015,1995-2015,2015-2025,1995Q1,2014Q4,2015Q1,2025Q4,80,44,split_1995_2015_train.csv,split_1995_2015_test.csv

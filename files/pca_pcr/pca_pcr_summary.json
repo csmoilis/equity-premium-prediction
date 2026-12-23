@@ -1,0 +1,42 @@
+{
+  "sample_start": "1952Q2",
+  "sample_end": "2025Q3",
+  "n_obs": 294,
+  "predictors": [
+    "dp",
+    "ep",
+    "bm",
+    "tbl",
+    "tms",
+    "dfy",
+    "ntis",
+    "svar",
+    "infl",
+    "ik",
+    "dy",
+    "de",
+    "lty",
+    "ltr",
+    "dfr",
+    "cay"
+  ],
+  "publication_lag": 1,
+  "oos_start": "2005Q1",
+  "oos_end": "2025Q4",
+  "n_oos": 84,
+  "variance_threshold": 0.8,
+  "full_sample_k_variance": 6,
+  "full_sample_cum_var_k": 0.8054374329478208,
+  "full_sample_bai_ng_optimal": {
+    "IC1": 16,
+    "IC2": 16,
+    "IC3": 16
+  },
+  "oos_k_method": "variance",
+  "oos_k_median": 6.0,
+  "oos_k_range": [
+    5,
+    6
+  ],
+  "bootstrap_reps": 1000
+}

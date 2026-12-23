@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 
-from eqprem.data import _to_numeric, yyyyq_to_period
-from eqprem.features import build_dataset, build_predictors, log_excess_return
+from pipeline.p02_data_loader import _to_numeric, yyyyq_to_period
+from pipeline.p03_features import ALL_GWZ_PREDICTORS, EXTENDED_PREDICTORS, build_dataset, build_predictors, log_excess_return
 
 
 def test_target_is_next_quarter_log_excess_return(raw):
@@ -21,7 +21,7 @@ def test_publication_lag_for_infl_and_earnings(raw):
     t = pd.Period("1950Q3", freq="Q")
     prev = t - 1
     assert np.isclose(x.loc[t, "infl"], raw.loc[prev, "infl"])
-    assert np.isclose(x.loc[t, "ep"], np.log(raw.loc[prev, "E12"]) - np.log(raw.loc[prev, "Index"]))
+    assert np.isclose(x.loc[t, "ep"], np.log(raw.loc[prev, "E12"]) - np.log(raw.loc[t, "Index"]))
     # dp is not lagged
     assert np.isclose(x.loc[t, "dp"], np.log(raw.loc[t, "D12"]) - np.log(raw.loc[t, "Index"]))
 
@@ -44,3 +44,16 @@ def test_index_with_commas_and_yyyyq():
     assert np.allclose(_to_numeric(s), [1234.5, 6845.5, 15.3])
     p = yyyyq_to_period(pd.Series([19471, 20254]))
     assert list(p.astype(str)) == ["1947Q1", "2025Q4"]
+
+
+def test_extended_and_all_gwz_predictors(raw):
+    x_ext = build_predictors(raw, publication_lag=1, extended=True)
+    assert list(x_ext.columns) == EXTENDED_PREDICTORS
+    assert len(EXTENDED_PREDICTORS) == 16
+    x_all = build_predictors(raw, publication_lag=1, extended=True, include_csp=True)
+    assert list(x_all.columns) == ALL_GWZ_PREDICTORS
+    assert len(ALL_GWZ_PREDICTORS) == 17
+    t = pd.Period("1955Q2", freq="Q")
+    assert np.isclose(x_ext.loc[t, "dfr"], raw.loc[t, "corpr"] - raw.loc[t, "ltr"])
+    assert np.isclose(x_ext.loc[t, "dy"], np.log(raw.loc[t, "D12"]) - np.log(raw.loc[t - 1, "Index"]))
+    assert np.isclose(x_ext.loc[t, "cay"], raw.loc[t - 1, "cay"])
