@@ -1,0 +1,76 @@
+{
+  "selected_start": "1947Q1",
+  "effective_predictor_start": "1952Q2",
+  "val_window": "1985Q1\u20132004Q4 (split 1995Q1)",
+  "test_window": "2005Q1\u20132025Q4",
+  "manual_variables_erased": [
+    "dp"
+  ],
+  "auto_additional_erased": [],
+  "total_variables_erased": [
+    "dp"
+  ],
+  "final_variables_kept": [
+    "ep",
+    "bm",
+    "tbl",
+    "tms",
+    "dfy",
+    "ntis",
+    "svar",
+    "infl",
+    "ik",
+    "dy",
+    "de",
+    "lty",
+    "ltr",
+    "dfr",
+    "cay"
+  ],
+  "comparison": [
+    {
+      "model": "Baseline (all 16)",
+      "erased": "none",
+      "n_vars": 16,
+      "is_m": 5,
+      "is_pcr_r2": 0.06844178402565582,
+      "is_pcr_adj_r2": 0.045609474810598405,
+      "is_pcr_aic": -470.52512687670105,
+      "is_pcr_bic": -450.44248169239626,
+      "is_nw_f_p": 0.001630634696068769,
+      "valA_r2": 0.020288595089854478,
+      "valB_r2": -0.17355612926208663,
+      "val_score": -0.07663376708611608,
+      "test_r2_pcr": -0.12708333021540152,
+      "test_r2_pcr_ct": -0.11788289962126064,
+      "test_rmse": 0.08437132260080571,
+      "test_cw_p": 0.8170661198013167,
+      "test_r2_ols": -0.5251806439426678,
+      "test_sharpe": 0.286142690022622,
+      "test_cer": 0.021338081074497077,
+      "cer_vs_mean": -0.008571794483371156
+    },
+    {
+      "model": "Manual VARIABLES_TO_ERASE",
+      "erased": "dp",
+      "n_vars": 15,
+      "is_m": 6,
+      "is_pcr_r2": 0.1149666725934112,
+      "is_pcr_adj_r2": 0.08880805207893072,
+      "is_pcr_aic": -479.2841372486555,
+      "is_pcr_bic": -455.8543845336332,
+      "is_nw_f_p": 0.0004580481270676365,
+      "valA_r2": 0.01991777725389443,
+      "valB_r2": -0.12293902444180116,
+      "val_score": -0.051510623593953364,
+      "test_r2_pcr": -0.13286974626797665,
+      "test_r2_pcr_ct": -0.1264596409929064,
+      "test_rmse": 0.08458762540405146,
+      "test_cw_p": 0.8188933170043968,
+      "test_r2_ols": -0.5270706130485605,
+      "test_sharpe": 0.33915436486724876,
+      "test_cer": 0.02986462475613806,
+      "cer_vs_mean": -4.5250801730171986e-05
+    }
+  ]
+}

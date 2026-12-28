@@ -1,0 +1,63 @@
+{
+  "requested_start": "1947Q1",
+  "effective_predictor_start": "1952Q2",
+  "predictor_set": "extended",
+  "val_start": "1985Q1",
+  "val_split": "1995Q1",
+  "test_start": "2005Q1",
+  "test_end": "2025Q4",
+  "min_gain": 0.0025,
+  "require_no_fold_hurt": false,
+  "n_initial_predictors": 16,
+  "n_starting_predictors": 15,
+  "n_selected_predictors": 15,
+  "manual_variables_erased": [
+    "dp"
+  ],
+  "auto_additional_erased": [],
+  "variables_to_erase": [
+    "dp"
+  ],
+  "variables_to_keep": [
+    "ep",
+    "bm",
+    "tbl",
+    "tms",
+    "dfy",
+    "ntis",
+    "svar",
+    "infl",
+    "ik",
+    "dy",
+    "de",
+    "lty",
+    "ltr",
+    "dfr",
+    "cay"
+  ],
+  "baseline_all": {
+    "is_pcr_aic": -479.2841372486555,
+    "is_pcr_bic": -455.8543845336332,
+    "val_score": -0.051510623593953364,
+    "valA_r2_pcr": 0.01991777725389443,
+    "valB_r2_pcr": -0.12293902444180116,
+    "test_r2_pcr": -0.13286974626797665,
+    "test_r2_pcr_ct": -0.1264596409929064,
+    "test_cw_p_pcr": 0.8188933170043968,
+    "test_r2_ols": -0.5270706130485605
+  },
+  "selected_subset": {
+    "step": 0,
+    "val_score": -0.051510623593953364,
+    "valA_r2_pcr": 0.01991777725389443,
+    "valB_r2_pcr": -0.12293902444180116,
+    "is_pcr_r2": 0.1149666725934112,
+    "is_pcr_adj_r2": 0.08880805207893072,
+    "is_pcr_aic": -479.2841372486555,
+    "is_pcr_bic": -455.8543845336332,
+    "test_r2_pcr": -0.13286974626797665,
+    "test_r2_pcr_ct": -0.1264596409929064,
+    "test_cw_p_pcr": 0.8188933170043968,
+    "test_r2_ols": -0.5270706130485605
+  }
+}
