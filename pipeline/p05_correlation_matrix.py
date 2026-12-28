@@ -34,7 +34,7 @@ from pipeline.p03_features import (  # noqa: E402
 warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
 
 DEFAULT_START = "1947Q1"
-DEFAULT_OUT = ROOT / "files" / "correlation_matrix.png"
+DEFAULT_OUT = ROOT / "files" / "C-F01_correlation_matrix.png"
 
 
 def plot_correlation_matrix(corr: pd.DataFrame, title: str, path: Path) -> None:
@@ -95,7 +95,7 @@ def compute_and_save_correlation(
 
     corr = sample.corr()
     first_q, last_q = sample.index.min(), sample.index.max()
-    title = f"Correlation Matrix ({first_q}–{last_q}, n = {len(sample)})"
+    title = f"C-F01: Predictor Correlation Matrix ({first_q}–{last_q}, n = {len(sample)})"
     plot_correlation_matrix(corr, title, out_path)
     return corr
 

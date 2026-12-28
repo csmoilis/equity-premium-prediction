@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model &amp; Data Diagnostics Report (p04_diagnostics.py)</title>
+<style>
+  :root {
+    --navy: #14284b;
+    --accent: #1b9e77;
+    --warn: #c0392b;
+    --amber: #d95f02;
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: #dfe5ee;
+    --text: #1f2937;
+    --muted: #5a6577;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+  header { background: linear-gradient(135deg, #14284b 0%, #24477a 100%); color: #fff; padding: 28px 36px; }
+  header h1 { margin: 0 0 8px 0; font-size: 1.75rem; }
+  header p { margin: 4px 0; opacity: 0.92; font-size: 0.96rem; }
+  main { max-width: 1220px; margin: 24px auto 48px; padding: 0 20px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; border-top: 4px solid var(--navy); }
+  .kpi .lbl { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi .val { font-size: 1.35rem; font-weight: 700; color: var(--navy); margin: 4px 0; }
+  .kpi .sub { font-size: 0.82rem; color: var(--muted); }
+  .callout { background: #eef6ff; border-left: 5px solid #2c7fb8; border-radius: 6px; padding: 14px 18px; margin: 18px 0 24px; font-size: 0.94rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+  .card-head h2 { margin: 0; font-size: 1.18rem; color: var(--navy); }
+  .file-tag { margin-left: auto; font-size: 0.82rem; color: var(--muted); background: #f0f3f8; padding: 3px 9px; border-radius: 5px; font-family: Consolas, monospace; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 5px; font-weight: 700; font-size: 0.82rem; color: #fff; font-family: Consolas, monospace; }
+  .badge-t { background: #14284b; }
+  .badge-f { background: #1b9e77; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 820px) { .meta-grid { grid-template-columns: 1fr; } }
+  .box { background: #f9fafc; border: 1px solid #e6ebf2; border-radius: 7px; padding: 11px 14px; font-size: 0.91rem; }
+  .box h4 { margin: 0 0 5px 0; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--navy); }
+  .box.imp { background: #f4fbf8; border-color: #cde9df; }
+  .box.imp h4 { color: #126d51; }
+  .table-wrap { overflow-x: auto; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { border-bottom: 1px solid #e5eaf1; padding: 7px 9px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; font-weight: 600; }
+  thead th { background: #f1f5fa; color: var(--navy); border-bottom: 2px solid #cbd5e1; }
+  tbody tr:hover { background: #f8fafc; }
+  .sig-p { color: #126d51; font-weight: 700; background: #eaf7f1; }
+  .warn-cell { color: #a93226; font-weight: 700; background: #fdecea; }
+  .ok-cell { color: #126d51; font-weight: 700; }
+  figure { margin: 12px 0 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  figcaption { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
+  h3.section-title { color: var(--navy); margin: 28px 0 12px; font-size: 1.32rem; border-bottom: 2px solid var(--navy); padding-bottom: 5px; }
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Econometric Diagnostics &amp; Assumptions Report</h1>
+  <p>Generated automatically by <code>pipeline/p04_diagnostics.py</code> &bull; Sample: <strong>1952Q2–2025Q3, n = 294</strong></p>
+  <p>Active Modeling Panel (15 predictors; excluded: <code>dp</code>) &bull; PCA 80% rule: <strong>m = 7 PCs (85.33% variance)</strong> &bull; Bootstrap: <strong>1,000 reps</strong></p>
+</header>
+<main>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="lbl">Collinearity (D-T01 / D-T02)</div>
+    <div class="val">7 VIF &gt; 10 &rarr; 0</div>
+    <div class="sub">3 exact-collinear (&infin;) in OLS; all 7 PCs have VIF = 1.000</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Heteroscedasticity (White)</div>
+    <div class="val">p = 0.0452 (PCR)</div>
+    <div class="sub">OLS p = 0.0065 &bull; Rejects homoscedasticity (&alpha; = 0.05)</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Serial Correlation (BG lag 4)</div>
+    <div class="val">p = 0.8103 (PCR)</div>
+    <div class="sub">OLS p = 0.5488 &bull; No serial correlation detected</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">RESET Linearity (F)</div>
+    <div class="val">p = 0.7778 (PCR)</div>
+    <div class="sub">PCR passes linearity; OLS rejects (p = 6.36e-05)</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Overall Wald F (PCR)</div>
+    <div class="val">p = 0.0167 (HC0)</div>
+    <div class="sub">Newey–West HAC p = 0.0274 &bull; Jointly significant</div>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Lecture 6 Decision Rule (White vs. Breusch–Godfrey):</strong> Both PCR and Multivariate OLS reject homoscedasticity (White p = 0.0452 / 0.0065) while failing to reject zero serial correlation (Breusch–Godfrey p = 0.8103 / 0.5488). Under Lecture 6's rule, <strong>White HC0 robust standard errors</strong> are strictly sufficient; <strong>Newey–West HAC</strong> standard errors and <strong>Stambaugh-preserving residual bootstrap</strong> p-values are additionally reported as conservative safeguards against quarterly return persistence and small-sample bias.
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Master Index of Coded Diagnostic Outputs</h2>
+    <span class="file-tag">files/diagnostics/</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Code</th><th>Type</th><th>File Name</th><th>Description</th></tr></thead>
+      <tbody><tr><td><a href="#D-T01"><span class="badge badge-t">D-T01</span></a></td><td>Table</td><td><code>D-T01_vif_raw_predictors.csv</code></td><td>VIF for Raw Modeling Predictors (Multicollinearity & Rank)</td></tr><tr><td><a href="#D-T02"><span class="badge badge-t">D-T02</span></a></td><td>Table</td><td><code>D-T02_vif_pca_components.csv</code></td><td>VIF for Retained Principal Components (Orthogonality Check)</td></tr><tr><td><a href="#D-T03"><span class="badge badge-t">D-T03</span></a></td><td>Table</td><td><code>D-T03_diagnostic_tests_summary.csv</code></td><td>Complete Diagnostic Test Battery (PCR vs. Multivariate OLS)</td></tr><tr><td><a href="#D-T04"><span class="badge badge-t">D-T04</span></a></td><td>Table</td><td><code>D-T04_pcr_coefficients_robust_se.csv</code></td><td>PCR Parameter Inference: Classical, White HC0, Newey–West HAC, & Bootstrap</td></tr><tr><td><a href="#D-T05"><span class="badge badge-t">D-T05</span></a></td><td>Table</td><td><code>D-T05_ols_coefficients_robust_se.csv</code></td><td>Multivariate OLS Inference: Classical, White HC0, Newey–West HAC, & Bootstrap</td></tr><tr><td><a href="#D-T06"><span class="badge badge-t">D-T06</span></a></td><td>Table</td><td><code>D-T06_stambaugh_persistence_and_adf.csv</code></td><td>AR(1) Persistence, Stambaugh Innovation Correlation, & ADF Tests</td></tr><tr><td><a href="#D-T07"><span class="badge badge-t">D-T07</span></a></td><td>Table</td><td><code>D-T07_quadratic_linearity_comparison.csv</code></td><td>Linear vs. Quadratic Specification F-Test (Curvature Check)</td></tr><tr><td><a href="#D-F01"><span class="badge badge-f">D-F01</span></a></td><td>Figure</td><td><code>D-F01_vif_comparison.png</code></td><td>VIF Comparison: Raw Predictors vs. Orthogonal Principal Components</td></tr><tr><td><a href="#D-F02"><span class="badge badge-f">D-F02</span></a></td><td>Figure</td><td><code>D-F02_residual_diagnostics_pcr.png</code></td><td>4-Panel Residual Diagnostic Audit — PCR</td></tr><tr><td><a href="#D-F03"><span class="badge badge-f">D-F03</span></a></td><td>Figure</td><td><code>D-F03_residual_diagnostics_ols.png</code></td><td>4-Panel Residual Diagnostic Audit — Multivariate OLS</td></tr><tr><td><a href="#D-F04"><span class="badge badge-f">D-F04</span></a></td><td>Figure</td><td><code>D-F04_se_and_bootstrap_comparison.png</code></td><td>PCR Standard Error & p-Value Comparison Across Estimators</td></tr><tr><td><a href="#D-F05"><span class="badge badge-f">D-F05</span></a></td><td>Figure</td><td><code>D-F05_diagnostic_pvalues_dashboard.png</code></td><td>Diagnostic Test p-Value Scorecard (PCR vs. Multivariate OLS)</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<h3 class="section-title">Part I — Coded Diagnostic Tables (D-T01 to D-T07)</h3>
+
+<section class="card" id="D-T01">
+  <div class="card-head">
+    <span class="badge badge-t">D-T01</span>
+    <h2>Variance Inflation Factors — Raw Modeling Predictors</h2>
+    <span class="file-tag">D-T01_vif_raw_predictors.csv</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Computes <code>VIF_j = 1 / (1 − R²_j)</code> and implied auxiliary <code>R²_j</code> for each of the 15 raw predictors in the unrestricted multivariate OLS design matrix (Assumption IV &amp; Lecture 7 multicollinearity audit).
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      <strong>3 variables (tbl, lty, tms) have VIF = &infin;</strong> because <code>tms = lty − tbl</code> is an exact linear identity (reducing OLS rank from 15 to 14), and <strong>7 predictors exceed VIF = 10</strong>. Unrestricted multivariate OLS therefore suffers severe standard-error inflation and unstable slopes, directly motivating orthogonal PCA compression.
+    </div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>predictor</th><th>VIF</th><th>implied_r2</th><th>exceeds_10</th></tr></thead><tbody><tr><td>ep</td><td class="warn-cell">58.4504</td><td>0.9829</td><td>Yes</td></tr><tr><td>bm</td><td class="warn-cell">12.0807</td><td>0.9172</td><td>Yes</td></tr><tr><td>tbl</td><td class="warn-cell">∞</td><td>1.0000</td><td>Yes</td></tr><tr><td>tms</td><td class="warn-cell">∞</td><td>1.0000</td><td>Yes</td></tr><tr><td>dfy</td><td>3.1898</td><td>0.6865</td><td>No</td></tr><tr><td>ntis</td><td>1.7140</td><td>0.4166</td><td>No</td></tr><tr><td>svar</td><td>2.1011</td><td>0.5241</td><td>No</td></tr><tr><td>infl</td><td>1.5866</td><td>0.3697</td><td>No</td></tr><tr><td>ik</td><td>1.9588</td><td>0.4895</td><td>No</td></tr><tr><td>dy</td><td class="warn-cell">48.1698</td><td>0.9792</td><td>Yes</td></tr><tr><td>de</td><td class="warn-cell">25.6738</td><td>0.9610</td><td>Yes</td></tr><tr><td>lty</td><td class="warn-cell">∞</td><td>1.0000</td><td>Yes</td></tr><tr><td>ltr</td><td>1.5458</td><td>0.3531</td><td>No</td></tr><tr><td>dfr</td><td>1.6332</td><td>0.3877</td><td>No</td></tr><tr><td>cay</td><td>1.7527</td><td>0.4295</td><td>No</td></tr></tbody></table></div>
+</section>
+
+<section class="card" id="D-T02">
+  <div class="card-head">
+    <span class="badge badge-t">D-T02</span>
+    <h2>Variance Inflation Factors — Retained PCA Components</h2>
+    <span class="file-tag">D-T02_vif_pca_components.csv</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Computes VIF across the 7 principal components retained under the 80% cumulative variance rule (85.33% total variance explained).
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      Every retained principal component attains <strong>VIF = 1.0000</strong> (<code>R²_j = 0.0000</code>), proving that PCA completely eliminates both the exact term-spread singularity and imperfect multicollinearity across macro-financial regressors.
+    </div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>component</th><th>VIF</th><th>implied_r2</th><th>exceeds_10</th></tr></thead><tbody><tr><td>PC1</td><td>1.0000</td><td>0.0000</td><td>No</td></tr><tr><td>PC2</td><td>1.0000</td><td>2.22e-16</td><td>No</td></tr><tr><td>PC3</td><td>1.0000</td><td>0.0000</td><td>No</td></tr><tr><td>PC4</td><td>1.0000</td><td>0.0000</td><td>No</td></tr><tr><td>PC5</td><td>1.0000</td><td>0.0000</td><td>No</td></tr><tr><td>PC6</td><td>1.0000</td><td>0.0000</td><td>No</td></tr><tr><td>PC7</td><td>1.0000</td><td>0.0000</td><td>No</td></tr></tbody></table></div>
+</section>
+
+<section class="card" id="D-T03">
+  <div class="card-head">
+    <span class="badge badge-t">D-T03</span>
+    <h2>Complete Diagnostic &amp; Specification Test Battery (PCR vs. Multivariate OLS)</h2>
+    <span class="file-tag">D-T03_diagnostic_tests_summary.csv</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Side-by-side validation test battery covering heteroscedasticity (Breusch–Pagan &amp; White LM), serial correlation (Breusch–Godfrey LM at 4 quarterly lags), residual normality (Jarque–Bera), functional form (Ramsey RESET powers 2–3 &amp; quadratic joint F-test), and joint model significance (White HC0 &amp; Newey–West HAC robust Wald F-tests).
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      (1) <strong>Heteroscedasticity is present</strong> in both models (BP &amp; White p &lt; 0.05), invalidating classical OLS standard errors. (2) <strong>No residual autocorrelation</strong> is found (BG p = 0.810 PCR / 0.549 OLS). (3) <strong>Fat tails</strong> cause Jarque–Bera rejection (p = 1.22e-22), which does not break OLS consistency in large samples (CLT, n = 294). (4) Crucially, <strong>PCR passes Ramsey RESET (p = 0.778) whereas unrestricted OLS fails strongly (p = 6.36e-05)</strong>, indicating fewer functional-form distortions under PCA compression.
+    </div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>diagnostic_test</th><th>pcr_statistic</th><th>pcr_p_value</th><th>pcr_reject_5pct</th><th>ols_statistic</th><th>ols_p_value</th><th>ols_reject_5pct</th></tr></thead><tbody><tr><td>Breusch-Pagan heteroscedasticity (LM)</td><td>20.3821</td><td class="sig-p">0.0048</td><td>Yes</td><td>34.6877</td><td class="sig-p">0.0027</td><td>Yes</td></tr><tr><td>White heteroscedasticity (LM)</td><td>50.3181</td><td class="sig-p">0.0452</td><td>Yes</td><td>160.7537</td><td class="sig-p">0.0065</td><td>Yes</td></tr><tr><td>Breusch-Godfrey LM (lags=4)</td><td>1.5914</td><td>0.8103</td><td>No</td><td>3.0542</td><td>0.5488</td><td>No</td></tr><tr><td>Jarque-Bera normality</td><td>100.9116</td><td class="sig-p">1.22e-22</td><td>Yes</td><td>71.0798</td><td class="sig-p">3.67e-16</td><td>Yes</td></tr><tr><td>RESET linearity (F, powers 2-3)</td><td>0.2515</td><td>0.7778</td><td>No</td><td>10.0088</td><td class="sig-p">6.36e-05</td><td>Yes</td></tr><tr><td>Overall F-test (White HC0 robust Wald)</td><td>2.4967</td><td class="sig-p">0.0167</td><td>Yes</td><td>1.6481</td><td>0.0664</td><td>No</td></tr><tr><td>Overall F-test (Newey-West lags=5)</td><td>2.2942</td><td class="sig-p">0.0274</td><td>Yes</td><td>1.9814</td><td class="sig-p">0.0192</td><td>Yes</td></tr><tr><td>Quadratic terms joint F-test</td><td>2.6563</td><td class="sig-p">0.0113</td><td>Yes</td><td>3.0581</td><td class="sig-p">0.0001</td><td>Yes</td></tr></tbody></table></div>
+</section>
+
+<section class="card" id="D-T04">
+  <div class="card-head">
+    <span class="badge badge-t">D-T04</span>
+    <h2>PCR In-Sample Coefficients — Classical, White HC0, Newey–West HAC, &amp; Bootstrap Inference</h2>
+    <span class="file-tag">D-T04_pcr_coefficients_robust_se.csv</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Reports OLS point estimates on the 7 orthogonal principal components alongside four inference layers: Classical homoscedastic SEs, White HC0 SEs, Newey–West HAC SEs, and 1,000-replication Stambaugh-preserving residual bootstrap SEs and two-sided p-values.
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      Point estimates remain identical across Classical, White HC0, and Newey–West HAC (consistent under Assumption VI violations). Significant PCs at 5%: White HC0 = <strong>PC2</strong>; Newey–West HAC = <strong>PC2, PC7</strong>; Stambaugh Bootstrap = <strong>PC2</strong>. Comparing asymptotic and bootstrap p-values ensures in-sample predictability is not an artifact of finite-sample persistence bias.
+    </div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>term</th><th>coef</th><th>se_ols</th><th>t_ols</th><th>p_ols</th><th>se_white</th><th>p_white_robust</th><th>se_newey_west</th><th>t_newey_west</th><th>p_newey_west</th><th>boot_se</th><th>boot_p_two_sided</th></tr></thead><tbody><tr><td>const</td><td>0.0165</td><td>0.0045</td><td>3.6342</td><td class="sig-p">0.0003</td><td>0.0045</td><td class="sig-p">0.0002</td><td>0.0046</td><td>3.6289</td><td class="sig-p">0.0003</td><td>—</td><td>—</td></tr><tr><td>PC1</td><td>-0.0023</td><td>0.0022</td><td>-1.0337</td><td>0.3021</td><td>0.0024</td><td>0.3368</td><td>0.0022</td><td>-1.0615</td><td>0.2885</td><td>0.0036</td><td>0.3457</td></tr><tr><td>PC2</td><td>0.0079</td><td>0.0031</td><td>2.5632</td><td class="sig-p">0.0109</td><td>0.0031</td><td class="sig-p">0.0112</td><td>0.0035</td><td>2.2429</td><td class="sig-p">0.0249</td><td>0.0050</td><td class="sig-p">0.0130</td></tr><tr><td>PC3</td><td>0.0057</td><td>0.0032</td><td>1.8213</td><td>0.0696</td><td>0.0049</td><td>0.2445</td><td>0.0064</td><td>0.9039</td><td>0.3661</td><td>0.0047</td><td>0.0789</td></tr><tr><td>PC4</td><td>-0.0071</td><td>0.0039</td><td>-1.8040</td><td>0.0723</td><td>0.0044</td><td>0.1062</td><td>0.0048</td><td>-1.4649</td><td>0.1430</td><td>0.0057</td><td>0.0909</td></tr><tr><td>PC5</td><td>4.06e-05</td><td>0.0041</td><td>0.0098</td><td>0.9922</td><td>0.0045</td><td>0.9928</td><td>0.0048</td><td>0.0084</td><td>0.9933</td><td>0.0056</td><td>0.9960</td></tr><tr><td>PC6</td><td>-0.0057</td><td>0.0048</td><td>-1.2046</td><td>0.2294</td><td>0.0051</td><td>0.2608</td><td>0.0048</td><td>-1.2004</td><td>0.2300</td><td>0.0068</td><td>0.2517</td></tr><tr><td>PC7</td><td>-0.0096</td><td>0.0050</td><td>-1.9392</td><td>0.0535</td><td>0.0050</td><td>0.0550</td><td>0.0044</td><td>-2.1822</td><td class="sig-p">0.0291</td><td>0.0062</td><td>0.0839</td></tr></tbody></table></div>
+</section>
+
+<section class="card" id="D-T05">
+  <div class="card-head">
+    <span class="badge badge-t">D-T05</span>
+    <h2>Multivariate OLS Coefficients — Classical, White HC0, Newey–West HAC, &amp; Bootstrap Inference</h2>
+    <span class="file-tag">D-T05_ols_coefficients_robust_se.csv</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Reports the unrestricted 15-predictor standardized multivariate OLS regression estimated via generalized inverse (rank 14 due to <code>tms = lty − tbl</code>) across all four inference layers.
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      Multicollinearity inflates individual standard errors and destabilizes slope interpretation across correlated yield and valuation variables, explaining why joint in-sample fit fails to generalize out of sample relative to PCR.
+    </div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>term</th><th>coef</th><th>se_ols</th><th>t_ols</th><th>p_ols</th><th>se_white</th><th>p_white_robust</th><th>se_newey_west</th><th>t_newey_west</th><th>p_newey_west</th><th>boot_se</th><th>boot_p_two_sided</th></tr></thead><tbody><tr><td>const</td><td>0.0165</td><td>0.0045</td><td>3.6468</td><td class="sig-p">0.0003</td><td>0.0044</td><td class="sig-p">0.0002</td><td>0.0042</td><td>3.8960</td><td class="sig-p">9.78e-05</td><td>—</td><td>—</td></tr><tr><td>ep</td><td>-0.0001</td><td>0.0346</td><td>-0.0043</td><td>0.9966</td><td>0.0320</td><td>0.9963</td><td>0.0235</td><td>-0.0064</td><td>0.9949</td><td>0.0166</td><td>0.9990</td></tr><tr><td>bm</td><td>0.0073</td><td>0.0157</td><td>0.4661</td><td>0.6415</td><td>0.0152</td><td>0.6296</td><td>0.0164</td><td>0.4483</td><td>0.6539</td><td>0.0159</td><td>0.7692</td></tr><tr><td>tbl</td><td>-0.0012</td><td>0.0040</td><td>-0.3005</td><td>0.7640</td><td>0.0037</td><td>0.7423</td><td>0.0042</td><td>-0.2914</td><td>0.7707</td><td>0.0199</td><td>0.8092</td></tr><tr><td>tms</td><td>-0.0012</td><td>0.0051</td><td>-0.2346</td><td>0.8147</td><td>0.0050</td><td>0.8105</td><td>0.0045</td><td>-0.2656</td><td>0.7906</td><td>0.0121</td><td>0.8472</td></tr><tr><td>dfy</td><td>-0.0067</td><td>0.0081</td><td>-0.8221</td><td>0.4117</td><td>0.0085</td><td>0.4344</td><td>0.0080</td><td>-0.8285</td><td>0.4074</td><td>0.0078</td><td>0.4825</td></tr><tr><td>ntis</td><td>-0.0073</td><td>0.0059</td><td>-1.2291</td><td>0.2201</td><td>0.0060</td><td>0.2233</td><td>0.0054</td><td>-1.3377</td><td>0.1810</td><td>0.0082</td><td>0.2847</td></tr><tr><td>svar</td><td>0.0050</td><td>0.0066</td><td>0.7578</td><td>0.4492</td><td>0.0097</td><td>0.6072</td><td>0.0099</td><td>0.5033</td><td>0.6147</td><td>0.0058</td><td>0.4256</td></tr><tr><td>infl</td><td>-0.0108</td><td>0.0057</td><td>-1.9003</td><td>0.0584</td><td>0.0066</td><td>0.1006</td><td>0.0061</td><td>-1.7748</td><td>0.0759</td><td>0.0051</td><td>0.0589</td></tr><tr><td>ik</td><td>-0.0102</td><td>0.0063</td><td>-1.6045</td><td>0.1097</td><td>0.0062</td><td>0.1015</td><td>0.0064</td><td>-1.5979</td><td>0.1101</td><td>0.0104</td><td>0.1828</td></tr><tr><td>dy</td><td>0.0065</td><td>0.0314</td><td>0.2078</td><td>0.8355</td><td>0.0317</td><td>0.8370</td><td>0.0215</td><td>0.3033</td><td>0.7617</td><td>0.0115</td><td>0.8661</td></tr><tr><td>de</td><td>-0.0017</td><td>0.0229</td><td>-0.0721</td><td>0.9426</td><td>0.0218</td><td>0.9396</td><td>0.0154</td><td>-0.1073</td><td>0.9145</td><td>0.0137</td><td>0.9411</td></tr><tr><td>lty</td><td>-0.0019</td><td>0.0045</td><td>-0.4237</td><td>0.6721</td><td>0.0042</td><td>0.6468</td><td>0.0044</td><td>-0.4382</td><td>0.6613</td><td>0.0195</td><td>0.7393</td></tr><tr><td>ltr</td><td>0.0156</td><td>0.0056</td><td>2.7720</td><td class="sig-p">0.0059</td><td>0.0069</td><td class="sig-p">0.0239</td><td>0.0054</td><td>2.8802</td><td class="sig-p">0.0040</td><td>0.0059</td><td class="sig-p">0.0090</td></tr><tr><td>dfr</td><td>0.0106</td><td>0.0058</td><td>1.8251</td><td>0.0691</td><td>0.0088</td><td>0.2295</td><td>0.0066</td><td>1.6006</td><td>0.1095</td><td>0.0054</td><td>0.0679</td></tr><tr><td>cay</td><td>3.63e-05</td><td>0.0060</td><td>0.0061</td><td>0.9952</td><td>0.0051</td><td>0.9944</td><td>0.0062</td><td>0.0058</td><td>0.9953</td><td>0.0077</td><td>0.9970</td></tr></tbody></table></div>
+</section>
+
+<section class="card" id="D-T06">
+  <div class="card-head">
+    <span class="badge badge-t">D-T06</span>
+    <h2>AR(1) Persistence, Stambaugh Innovation Correlation, &amp; ADF Stationarity (Predictors &amp; PCs)</h2>
+    <span class="file-tag">D-T06_stambaugh_persistence_and_adf.csv</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Combines first-order autoregressive persistence (<code>ar1_rho</code>), contemporaneous correlation between feature innovations and excess-return innovations (<code>corr_innov_return_innov</code>, the Stambaugh 1999 bias driver), and Augmented Dickey–Fuller (ADF) unit-root tests for both the 15 modeling predictors and the 7 extracted principal components.
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      <strong>9 of 15 raw predictors</strong> and <strong>2 of 7 PCs</strong> fail the 5% ADF test due to near-unit-root persistence (e.g., <code>bm</code>, <code>dy</code>, <code>lty</code>, <code>tbl</code>). Because valuation ratios and yields are bounded economic state variables whose levels carry discount-rate information, we retain levels rather than differencing and explicitly correct finite-sample Stambaugh bias via residual bootstrap (D-T04 / D-T05).
+    </div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>feature</th><th>feature_group</th><th>ar1_rho</th><th>corr_innov_return_innov</th><th>adf_stat</th><th>p_value</th><th>lags</th><th>stationary_5pct</th></tr></thead><tbody><tr><td>ep</td><td>Raw Predictor</td><td>0.9369</td><td>-0.4945</td><td>-2.4737</td><td>0.1220</td><td>7</td><td class="warn-cell">No</td></tr><tr><td>bm</td><td>Raw Predictor</td><td>0.9836</td><td>-0.7837</td><td>-1.7227</td><td>0.4195</td><td>1</td><td class="warn-cell">No</td></tr><tr><td>tbl</td><td>Raw Predictor</td><td>0.9536</td><td>-0.0701</td><td>-2.2002</td><td>0.2062</td><td>8</td><td class="warn-cell">No</td></tr><tr><td>tms</td><td>Raw Predictor</td><td>0.8572</td><td>0.0331</td><td>-2.8299</td><td>0.0541</td><td>14</td><td class="warn-cell">No</td></tr><tr><td>dfy</td><td>Raw Predictor</td><td>0.8733</td><td>-0.2177</td><td>-4.8063</td><td class="sig-p">5.29e-05</td><td>1</td><td class="ok-cell">Yes</td></tr><tr><td>ntis</td><td>Raw Predictor</td><td>0.9389</td><td>-0.0039</td><td>-1.8840</td><td>0.3396</td><td>12</td><td class="warn-cell">No</td></tr><tr><td>svar</td><td>Raw Predictor</td><td>0.3749</td><td>-0.4965</td><td>-11.5027</td><td class="sig-p">4.45e-21</td><td>0</td><td class="ok-cell">Yes</td></tr><tr><td>infl</td><td>Raw Predictor</td><td>0.4237</td><td>-0.0606</td><td>-2.3082</td><td>0.1693</td><td>15</td><td class="warn-cell">No</td></tr><tr><td>ik</td><td>Raw Predictor</td><td>0.9633</td><td>-0.0046</td><td>-4.2775</td><td class="sig-p">0.0005</td><td>2</td><td class="ok-cell">Yes</td></tr><tr><td>dy</td><td>Raw Predictor</td><td>0.9827</td><td>-0.0725</td><td>-1.5812</td><td>0.4930</td><td>0</td><td class="warn-cell">No</td></tr><tr><td>de</td><td>Raw Predictor</td><td>0.8984</td><td>-0.0260</td><td>-3.9924</td><td class="sig-p">0.0015</td><td>10</td><td class="ok-cell">Yes</td></tr><tr><td>lty</td><td>Raw Predictor</td><td>0.9815</td><td>-0.0804</td><td>-1.7227</td><td>0.4194</td><td>0</td><td class="warn-cell">No</td></tr><tr><td>ltr</td><td>Raw Predictor</td><td>-0.0451</td><td>-0.0367</td><td>-17.8462</td><td class="sig-p">3.09e-30</td><td>0</td><td class="ok-cell">Yes</td></tr><tr><td>dfr</td><td>Raw Predictor</td><td>-0.1214</td><td>0.4025</td><td>-8.7857</td><td class="sig-p">2.31e-14</td><td>8</td><td class="ok-cell">Yes</td></tr><tr><td>cay</td><td>Raw Predictor</td><td>0.8504</td><td>-0.0119</td><td>-2.6737</td><td>0.0787</td><td>6</td><td class="warn-cell">No</td></tr><tr><td>PC1</td><td>PCA Component</td><td>0.9777</td><td>-0.3379</td><td>-1.0985</td><td>0.7157</td><td>13</td><td class="warn-cell">No</td></tr><tr><td>PC2</td><td>PCA Component</td><td>0.8507</td><td>0.1677</td><td>-5.0276</td><td class="sig-p">1.96e-05</td><td>2</td><td class="ok-cell">Yes</td></tr><tr><td>PC3</td><td>PCA Component</td><td>0.6036</td><td>-0.3494</td><td>-5.0082</td><td class="sig-p">2.14e-05</td><td>2</td><td class="ok-cell">Yes</td></tr><tr><td>PC4</td><td>PCA Component</td><td>0.4914</td><td>0.2437</td><td>-3.6592</td><td class="sig-p">0.0047</td><td>4</td><td class="ok-cell">Yes</td></tr><tr><td>PC5</td><td>PCA Component</td><td>0.8291</td><td>0.0189</td><td>-2.7260</td><td>0.0697</td><td>8</td><td class="warn-cell">No</td></tr><tr><td>PC6</td><td>PCA Component</td><td>0.7792</td><td>-0.3355</td><td>-3.5997</td><td class="sig-p">0.0058</td><td>6</td><td class="ok-cell">Yes</td></tr><tr><td>PC7</td><td>PCA Component</td><td>0.5848</td><td>0.1196</td><td>-3.3042</td><td class="sig-p">0.0147</td><td>12</td><td class="ok-cell">Yes</td></tr></tbody></table></div>
+</section>
+
+<section class="card" id="D-T07">
+  <div class="card-head">
+    <span class="badge badge-t">D-T07</span>
+    <h2>Quadratic Linearity Augmentation Test (PCR vs. Multivariate OLS)</h2>
+    <span class="file-tag">D-T07_quadratic_linearity_comparison.csv</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Tests whether adding squared terms (<code>x_j²</code> or <code>PC_j²</code>) significantly improves linear in-sample fit via a nested joint F-test, complementing Ramsey RESET.
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      While squared terms capture episodic nonlinearities (largely extreme crisis/volatility quarters such as 2008 and 2020), adding quadratic parameters doubles dimensionality and exacerbates out-of-sample overfitting; PCR remains the cleaner linear baseline (passing Ramsey RESET).
+    </div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>model</th><th>f_stat</th><th>p_value</th><th>df_diff</th><th>r2_linear</th><th>r2_quadratic</th><th>delta_r2</th></tr></thead><tbody><tr><td>PCR (m=7)</td><td>2.6563</td><td class="sig-p">0.0113</td><td>7</td><td>0.0636</td><td>0.1221</td><td>0.0585</td></tr><tr><td>Multivariate OLS (N=15)</td><td>3.0581</td><td class="sig-p">0.0001</td><td>15</td><td>0.0928</td><td>0.2271</td><td>0.1343</td></tr></tbody></table></div>
+</section>
+
+<h3 class="section-title">Part II — Coded Diagnostic Figures (D-F01 to D-F05)</h3>
+
+<section class="card" id="D-F01">
+  <div class="card-head">
+    <span class="badge badge-f">D-F01</span>
+    <h2>Multicollinearity Audit — Raw Predictors vs. Orthogonal Principal Components</h2>
+    <span class="file-tag">D-F01_vif_comparison.png</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Visualizes D-T01 and D-T02 side by side, contrasting raw-predictor VIFs against the Lecture 7 threshold (VIF = 10) and the exact singularity of <code>tbl/lty/tms</code> with the uniform <code>VIF = 1.0</code> of retained PCs.
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      Provides immediate visual proof of why PCA resolves the primary estimation-noise bottleneck of multivariate equity-premium regressions without discarding macroeconomic breadth.
+    </div>
+  </div>
+  <figure>
+    <img src="D-F01_vif_comparison.png" alt="D-F01 VIF Comparison">
+    <figcaption>Figure D-F01 — Raw predictor VIFs (left) vs. orthogonal PCA component VIFs (right).</figcaption>
+  </figure>
+</section>
+
+<section class="card" id="D-F02">
+  <div class="card-head">
+    <span class="badge badge-f">D-F02</span>
+    <h2>4-Panel Residual Diagnostic Audit — PCR (m = 7)</h2>
+    <span class="file-tag">D-F02_residual_diagnostics_pcr.png</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Displays PCR residuals over time (volatility clustering), residuals vs. fitted values with quadratic trend (heteroscedasticity &amp; curvature), residual histogram overlaid with a Normal PDF (Jarque–Bera), and residual ACF lags 1–12 with 95% white-noise bands.
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      Visually confirms time-varying volatility spikes during recessions (1974, 1987, 2008, 2020) and left-skewed heavy tails (justifying White HC0 / HAC SEs), while showing near-flat fitted curvature (consistent with passing RESET) and all ACF lags well inside 95% white-noise bands (confirming no serial correlation).
+    </div>
+  </div>
+  <figure>
+    <img src="D-F02_residual_diagnostics_pcr.png" alt="D-F02 PCR Residual Diagnostics">
+    <figcaption>Figure D-F02 — Comprehensive 4-panel residual validation audit for PCR (m = 7).</figcaption>
+  </figure>
+</section>
+
+<section class="card" id="D-F03">
+  <div class="card-head">
+    <span class="badge badge-f">D-F03</span>
+    <h2>4-Panel Residual Diagnostic Audit — Multivariate OLS (15 Predictors)</h2>
+    <span class="file-tag">D-F03_residual_diagnostics_ols.png</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Matching 4-panel residual audit for the unrestricted 15-predictor multivariate OLS benchmark.
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      Highlights wider fitted-value dispersion and visible quadratic bending in panel (b)—matching the severe RESET rejection (p = 6.36e-05)—caused by overfitting extreme historical quarters with collinear raw predictors.
+    </div>
+  </div>
+  <figure>
+    <img src="D-F03_residual_diagnostics_ols.png" alt="D-F03 OLS Residual Diagnostics">
+    <figcaption>Figure D-F03 — Comprehensive 4-panel residual validation audit for unrestricted Multivariate OLS.</figcaption>
+  </figure>
+</section>
+
+<section class="card" id="D-F04">
+  <div class="card-head">
+    <span class="badge badge-f">D-F04</span>
+    <h2>PCR Standard Error &amp; p-Value Robustness Comparison</h2>
+    <span class="file-tag">D-F04_se_and_bootstrap_comparison.png</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      Compares Classical OLS, White HC0, Newey–West HAC, and Stambaugh-preserving Bootstrap standard errors (left) and two-sided p-values (right) across each retained principal component.
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      Shows directly how accounting for heteroscedasticity and persistence changes inference on individual latent factors, preventing over-reliance on naive classical OLS t-statistics.
+    </div>
+  </div>
+  <figure>
+    <img src="D-F04_se_and_bootstrap_comparison.png" alt="D-F04 SE and Bootstrap Comparison">
+    <figcaption>Figure D-F04 — Estimator-by-estimator comparison of PCR standard errors and p-values.</figcaption>
+  </figure>
+</section>
+
+<section class="card" id="D-F05">
+  <div class="card-head">
+    <span class="badge badge-f">D-F05</span>
+    <h2>Diagnostic Test p-Value Scorecard (PCR vs. Multivariate OLS)</h2>
+    <span class="file-tag">D-F05_diagnostic_pvalues_dashboard.png</span>
+  </div>
+  <div class="meta-grid">
+    <div class="box">
+      <h4>Description</h4>
+      One-glance summary bar chart plotting p-values across every specification and error-term diagnostic test in D-T03 for both PCR and Multivariate OLS against the &alpha; = 0.05 cutoff.
+    </div>
+    <div class="box imp">
+      <h4>Main Implications</h4>
+      Summarizes the econometric verdict in a single visual: both models exhibit financial heteroscedasticity and non-normality without serial correlation, but PCR clears functional-form RESET while achieving joint significance with far fewer degrees of freedom.
+    </div>
+  </div>
+  <figure>
+    <img src="D-F05_diagnostic_pvalues_dashboard.png" alt="D-F05 Diagnostic Scorecard">
+    <figcaption>Figure D-F05 — Unified diagnostic test p-value scorecard comparing PCR against Multivariate OLS.</figcaption>
+  </figure>
+</section>
+
+</main>
+</body>
+</html>

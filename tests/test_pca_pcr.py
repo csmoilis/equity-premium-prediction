@@ -105,36 +105,42 @@ def test_recursive_oos_no_lookahead_and_ct_truncation(raw):
 
 def test_run_step5_writes_all_outputs(raw, tmp_path):
     mod = _load_step5_module()
-    mod.run_step5_pca_pcr(
+    res = mod.run_step5_pca_pcr(
         raw=raw,
         start="1947Q1",
         oos_start="1960Q1",
         bootstrap_reps=50,
         out_dir=tmp_path,
     )
+    assert res["metadata"]["excluded_predictors"] == ["dp"]
+    assert "dp" not in res["metadata"]["predictors"]
+    assert len(res["metadata"]["predictors"]) == 15
+    assert "dp" not in res["pca"]["loadings"].index
+    assert "dp" not in res["insample"]["ols_coefs"].index
     expected_files = [
-        "pca_eigenvalues_variance.csv",
-        "pca_bai_ng_criteria.csv",
-        "pca_loadings.csv",
-        "pca_predictor_correlations.csv",
-        "pca_auxiliary_r2.csv",
-        "pcr_insample_coefficients.csv",
-        "multivariate_ols_coefficients.csv",
-        "pcr_diagnostics.csv",
-        "pcr_insample_fit_summary.csv",
-        "vif_raw_predictors.csv",
-        "vif_pca_components.csv",
-        "pcr_implied_predictor_effects.csv",
-        "pcr_oos_forecasts.csv",
-        "pcr_k_by_window.csv",
-        "pcr_oos_metrics.csv",
-        "pcr_economic_value.csv",
-        "pcr_economic_weights.csv",
-        "pca_pcr_summary.json",
-        "scree_plot.png",
-        "pca_loadings_heatmap.png",
-        "pcr_residual_diagnostics.png",
-        "pcr_oos_cssed.png",
+        "R-T01_pca_eigenvalues_variance.csv",
+        "R-T02_pca_bai_ng_criteria.csv",
+        "R-T03_pca_loadings.csv",
+        "R-T04_pca_predictor_correlations.csv",
+        "R-T05_pca_auxiliary_r2.csv",
+        "R-T06_vif_raw_predictors.csv",
+        "R-T07_vif_pca_components.csv",
+        "R-T08_pcr_insample_fit_summary.csv",
+        "R-T09_pcr_insample_coefficients.csv",
+        "R-T10_multivariate_ols_coefficients.csv",
+        "R-T11_pcr_diagnostics.csv",
+        "R-T12_pcr_implied_predictor_effects.csv",
+        "R-T13_pcr_oos_metrics.csv",
+        "R-T14_pcr_oos_forecasts.csv",
+        "R-T15_pcr_k_by_window.csv",
+        "R-T16_pcr_economic_value.csv",
+        "R-T17_pcr_economic_weights.csv",
+        "R-J01_pca_pcr_summary.json",
+        "R-F01_scree_plot.png",
+        "R-F02_pca_loadings_heatmap.png",
+        "R-F03_pcr_residual_diagnostics.png",
+        "R-F04_pcr_oos_cssed.png",
+        "R-F05_pcr_economic_weights.png",
     ]
     for fname in expected_files:
         fpath = tmp_path / fname

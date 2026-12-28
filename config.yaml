@@ -4,6 +4,8 @@ data:
   sheet: Quarterly
   start: "1947Q1"          # first predictor quarter (CLI: --start)
   publication_lag: 1       # extra lag (quarters) for infl and E12
+  exclude_predictors:      # excluded from PCA/PCR & OLS modeling (validation-selected in insights/)
+    - dp
 
 sample:
   train_end: "2004Q4"      # last target quarter of the initial training sample (CLI: --train-end)

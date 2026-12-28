@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from pipeline.p03_features import ALL_GWZ_PREDICTORS, EXTENDED_PREDICTORS
-from pipeline.p04_diagnostics import acf_table, descriptive_stats_table
+from pipeline.p04_diagnostics import acf_table, descriptive_stats_table, run_model_diagnostics
 from pipeline import p06_preliminary_screening as screening_mod
 
 
@@ -53,15 +53,41 @@ def test_run_preliminary_screening_writes_all_outputs(raw, tmp_path):
     assert list(res["correlation"].columns) == EXTENDED_PREDICTORS
 
     expected_files = [
-        "descriptive_statistics.csv",
-        "stationarity_and_persistence.csv",
-        "acf_values.csv",
-        "correlation_matrix.csv",
-        "high_correlation_pairs.csv",
-        "time_series_plots.png",
-        "acf_plots.png",
-        "correlation_matrix.png",
+        "P-T01_descriptive_statistics.csv",
+        "P-T02_stationarity_and_persistence.csv",
+        "P-T03_acf_values.csv",
+        "P-T04_correlation_matrix.csv",
+        "P-T05_high_correlation_pairs.csv",
+        "P-F01_time_series_plots.png",
+        "P-F02_acf_plots.png",
+        "P-F03_correlation_matrix.png",
+        "P-F04_stationarity_and_stambaugh_map.png",
+        "preliminary_report.html",
     ]
     for fname in expected_files:
         fpath = tmp_path / fname
         assert fpath.exists() and fpath.stat().st_size > 0, f"Missing or empty output: {fname}"
+
+
+def test_run_model_diagnostics_writes_coded_outputs_and_html(raw, tmp_path):
+    res = run_model_diagnostics(raw, start="1947Q1", publication_lag=1, bootstrap_reps=50, out_dir=tmp_path)
+    assert "diagnostics" in res
+    assert "Overall F-test (White HC0 robust Wald)" in res["diagnostics"].index
+    expected_files = [
+        "D-T01_vif_raw_predictors.csv",
+        "D-T02_vif_pca_components.csv",
+        "D-T03_diagnostic_tests_summary.csv",
+        "D-T04_pcr_coefficients_robust_se.csv",
+        "D-T05_ols_coefficients_robust_se.csv",
+        "D-T06_stambaugh_persistence_and_adf.csv",
+        "D-T07_quadratic_linearity_comparison.csv",
+        "D-F01_vif_comparison.png",
+        "D-F02_residual_diagnostics_pcr.png",
+        "D-F03_residual_diagnostics_ols.png",
+        "D-F04_se_and_bootstrap_comparison.png",
+        "D-F05_diagnostic_pvalues_dashboard.png",
+        "diagnostics_report.html",
+    ]
+    for fname in expected_files:
+        fpath = tmp_path / fname
+        assert fpath.exists() and fpath.stat().st_size > 0, f"Missing or empty diagnostic output: {fname}"

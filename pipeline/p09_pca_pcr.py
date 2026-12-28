@@ -27,6 +27,7 @@ import argparse
 import json
 import sys
 import warnings
+from collections.abc import Sequence
 from pathlib import Path
 
 import matplotlib
@@ -37,6 +38,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import statsmodels.api as sm  # noqa: E402
 import yaml  # noqa: E402
+from statsmodels.tools.sm_exceptions import SingularMatrixWarning, ValueWarning  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -44,6 +46,7 @@ if str(ROOT) not in sys.path:
 
 from pipeline.p02_data_loader import load_quarterly  # noqa: E402
 from pipeline.p03_features import (  # noqa: E402
+    DEFAULT_EXCLUDED_PREDICTORS,
     EXTENDED_PREDICTORS,
     PREDICTORS,
     build_dataset,
@@ -77,6 +80,8 @@ from pipeline.p08_evaluation import (  # noqa: E402
 )
 
 warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
+warnings.filterwarnings("ignore", category=SingularMatrixWarning)
+warnings.filterwarnings("ignore", category=ValueWarning)
 
 DEFAULT_OUT_DIR = ROOT / "files" / "pca_pcr"
 DEFAULT_BOOTSTRAP_REPS = 1000
@@ -380,6 +385,7 @@ def plot_scree_and_variance(var_tab: pd.DataFrame, k_var: int, bn_opt: dict, pat
     axes[1].legend(fontsize=8.5)
     axes[1].grid(axis="y", alpha=0.25)
 
+    fig.suptitle("R-F01: PCA Eigenvalue Scree Plot & Cumulative Explained Variance", fontsize=12, fontweight="bold")
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(path, dpi=180, bbox_inches="tight")
@@ -387,7 +393,7 @@ def plot_scree_and_variance(var_tab: pd.DataFrame, k_var: int, bn_opt: dict, pat
 
 
 def plot_loadings_heatmap(corr_x_pc: pd.DataFrame, k_var: int, path: Path) -> None:
-    """Annotated heatmap of Corr(X_i, PC_j) for the retained components."""
+    """R-F02: Annotated heatmap of Corr(X_i, PC_j) for the retained components."""
     sub = corr_x_pc.iloc[:, :k_var]
     fig, ax = plt.subplots(figsize=(max(6.5, 1.2 * k_var + 2.2), max(5.2, 0.55 * len(sub))))
     vals = sub.to_numpy(dtype=float)
@@ -406,7 +412,12 @@ def plot_loadings_heatmap(corr_x_pc: pd.DataFrame, k_var: int, path: Path) -> No
 
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cbar.set_label("Corr(Predictor, PC)", fontsize=10)
-    ax.set_title(f"Factor Interpretability: Predictor Correlations with PC1–PC{k_var}", fontsize=11.5, pad=12)
+    ax.set_title(
+        f"R-F02: Factor Interpretability — Predictor Correlations with PC1–PC{k_var}",
+        fontsize=11.5,
+        fontweight="bold",
+        pad=12,
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(path, dpi=180, bbox_inches="tight")
@@ -414,14 +425,14 @@ def plot_loadings_heatmap(corr_x_pc: pd.DataFrame, k_var: int, path: Path) -> No
 
 
 def plot_pcr_residuals(fitted: pd.Series, resid: pd.Series, path: Path) -> None:
-    """Two-panel residual diagnostic plot: residuals vs fitted values and residual distribution."""
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4))
+    """R-F03: Two-panel residual diagnostic plot: residuals vs fitted values and residual distribution."""
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6))
 
     axes[0].scatter(fitted, resid, s=18, alpha=0.65, color="#2c5aa0", edgecolors="none")
     axes[0].axhline(0.0, color="crimson", ls="--", lw=1.0)
     axes[0].set_xlabel("Fitted log excess return")
     axes[0].set_ylabel("OLS residual")
-    axes[0].set_title("PCR Residuals vs. Fitted Values")
+    axes[0].set_title("(a) PCR Residuals vs. Fitted Values")
     axes[0].grid(alpha=0.25)
 
     axes[1].hist(resid, bins=24, density=True, color="#4a89dc", alpha=0.7, edgecolor="white")
@@ -431,10 +442,11 @@ def plot_pcr_residuals(fitted: pd.Series, resid: pd.Series, path: Path) -> None:
     axes[1].plot(xs, normal_pdf, color="crimson", lw=1.5, label="Normal reference")
     axes[1].set_xlabel("PCR residual")
     axes[1].set_ylabel("Density")
-    axes[1].set_title("PCR Residual Distribution")
+    axes[1].set_title("(b) PCR Residual Distribution")
     axes[1].legend(fontsize=9)
     axes[1].grid(alpha=0.25)
 
+    fig.suptitle("R-F03: PCR In-Sample Residual Diagnostics", fontsize=12, fontweight="bold")
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(path, dpi=180, bbox_inches="tight")
@@ -442,20 +454,53 @@ def plot_pcr_residuals(fitted: pd.Series, resid: pd.Series, path: Path) -> None:
 
 
 def plot_oos_cssed(fc: pd.DataFrame, path: Path) -> None:
-    """Cumulative squared-error difference (CSSED) vs prevailing historical mean."""
+    """R-F04: Cumulative squared-error difference (CSSED) vs prevailing historical mean."""
     dates = pd.PeriodIndex(fc.index, freq="Q").to_timestamp(how="end")
     y = fc["y"]
     bench = fc["yhat_hist_mean"]
 
-    fig, ax = plt.subplots(figsize=(10.0, 5.0))
+    fig, ax = plt.subplots(figsize=(10.2, 5.0))
     ax.plot(dates, cssed(y, fc["yhat_pcr"], bench), lw=1.7, color="#1f77b4", label="Full PCA-PCR (unrestricted)")
     ax.plot(dates, cssed(y, fc["yhat_pcr_ct"], bench), lw=1.8, ls="--", color="#2ca02c", label="Full PCA-PCR (CT max(0, r̂))")
     ax.plot(dates, cssed(y, fc["yhat_multivariate_ols"], bench), lw=1.4, color="#d62728", alpha=0.85, label="Multivariate OLS (unrestricted)")
     ax.plot(dates, cssed(y, fc["yhat_multivariate_ols_ct"], bench), lw=1.3, ls=":", color="#ff7f0e", label="Multivariate OLS (CT max(0, r̂))")
     ax.axhline(0.0, color="black", lw=0.8)
-    ax.set_title("Recursive Expanding-Window CSSED vs. Prevailing Historical Mean (Positive = Beats Mean)")
+    ax.set_title(
+        "R-F04: Recursive Expanding-Window CSSED vs. Prevailing Historical Mean (Positive = Beats Mean)",
+        fontsize=11.5,
+        fontweight="bold",
+    )
     ax.set_ylabel("Cumulative squared-error difference")
     ax.legend(fontsize=9)
+    ax.grid(alpha=0.25)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(path, dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_economic_weights(weights: pd.DataFrame, path: Path) -> None:
+    """R-F05: Out-of-sample mean-variance equity allocation weights over time."""
+    dates = pd.PeriodIndex(weights.index, freq="Q").to_timestamp(how="end")
+    fig, ax = plt.subplots(figsize=(10.2, 4.8))
+    specs = [
+        ("historical_mean", "Historical mean", "#444444", "--", 1.5),
+        ("pcr_full_pca", "PCA-PCR (unrestricted / CT)", "#1b9e77", "-", 2.0),
+        ("multivariate_ols", "Multivariate OLS", "#d95f02", "-", 1.3),
+        ("all_equity", "All-equity (w = 1)", "#888888", ":", 1.1),
+    ]
+    for col, lbl, color, ls, lw in specs:
+        if col in weights.columns:
+            ax.plot(dates, weights[col], label=lbl, color=color, ls=ls, lw=lw, alpha=0.92)
+    ax.set_ylim(-0.05, 1.62)
+    ax.set_ylabel("Portfolio weight in equities (w)")
+    ax.set_title(
+        "R-F05: Out-of-Sample Mean-Variance Equity Weights (γ = 3, clipped to [0, 1.5])",
+        fontsize=11.5,
+        fontweight="bold",
+    )
+    ax.legend(fontsize=9, loc="lower left")
     ax.grid(alpha=0.25)
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -482,9 +527,18 @@ def run_step5_pca_pcr(
     seed: int = DEFAULT_SEED,
     out_dir: Path = DEFAULT_OUT_DIR,
     extended: bool = True,
+    exclude_predictors: Sequence[str] | None = tuple(DEFAULT_EXCLUDED_PREDICTORS),
 ) -> dict:
     """Run the full Multivariate OLS + PCA/PCR + OOS + Portfolio pipeline and save all outputs."""
-    pred_cols = EXTENDED_PREDICTORS if extended else PREDICTORS
+    base_cols = list(EXTENDED_PREDICTORS if extended else PREDICTORS)
+    excluded = [c for c in dict.fromkeys(exclude_predictors or []) if c.lower() != "none"]
+    unknown = [c for c in excluded if c not in base_cols]
+    if unknown:
+        raise ValueError(f"Unknown predictor(s) in exclude_predictors: {unknown}. Valid options: {base_cols}")
+    pred_cols = [c for c in base_cols if c not in excluded]
+    if len(pred_cols) < 2:
+        raise ValueError(f"At least 2 predictors must remain after exclusions; got {pred_cols}")
+
     ds = build_dataset(raw, start=start, publication_lag=publication_lag, extended=extended)
     x = ds[pred_cols]
     y = ds["y"]
@@ -522,31 +576,32 @@ def run_step5_pca_pcr(
     )
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    pca_info["variance_table"].to_csv(out_dir / "pca_eigenvalues_variance.csv")
-    pca_info["bai_ng_table"].to_csv(out_dir / "pca_bai_ng_criteria.csv")
-    pca_info["loadings"].to_csv(out_dir / "pca_loadings.csv")
-    pca_info["corr_x_pc"].to_csv(out_dir / "pca_predictor_correlations.csv")
-    pca_info["auxiliary_r2"].to_csv(out_dir / "pca_auxiliary_r2.csv")
+    pca_info["variance_table"].to_csv(out_dir / "R-T01_pca_eigenvalues_variance.csv")
+    pca_info["bai_ng_table"].to_csv(out_dir / "R-T02_pca_bai_ng_criteria.csv")
+    pca_info["loadings"].to_csv(out_dir / "R-T03_pca_loadings.csv")
+    pca_info["corr_x_pc"].to_csv(out_dir / "R-T04_pca_predictor_correlations.csv")
+    pca_info["auxiliary_r2"].to_csv(out_dir / "R-T05_pca_auxiliary_r2.csv")
 
-    insample["pcr_coefs"].to_csv(out_dir / "pcr_insample_coefficients.csv")
-    insample["ols_coefs"].to_csv(out_dir / "multivariate_ols_coefficients.csv")
-    insample["diagnostics"].to_csv(out_dir / "pcr_diagnostics.csv")
-    insample["fit_summary"].to_csv(out_dir / "pcr_insample_fit_summary.csv")
-    insample["vif_raw"].to_csv(out_dir / "vif_raw_predictors.csv")
-    insample["vif_pc"].to_csv(out_dir / "vif_pca_components.csv")
-    insample["implied_effects"].to_csv(out_dir / "pcr_implied_predictor_effects.csv")
+    insample["vif_raw"].to_csv(out_dir / "R-T06_vif_raw_predictors.csv")
+    insample["vif_pc"].to_csv(out_dir / "R-T07_vif_pca_components.csv")
+    insample["fit_summary"].to_csv(out_dir / "R-T08_pcr_insample_fit_summary.csv")
+    insample["pcr_coefs"].to_csv(out_dir / "R-T09_pcr_insample_coefficients.csv")
+    insample["ols_coefs"].to_csv(out_dir / "R-T10_multivariate_ols_coefficients.csv")
+    insample["diagnostics"].to_csv(out_dir / "R-T11_pcr_diagnostics.csv")
+    insample["implied_effects"].to_csv(out_dir / "R-T12_pcr_implied_predictor_effects.csv")
 
-    fc.to_csv(out_dir / "pcr_oos_forecasts.csv")
-    k_df.to_csv(out_dir / "pcr_k_by_window.csv")
-    oos_metrics.to_csv(out_dir / "pcr_oos_metrics.csv")
-    econ_metrics.to_csv(out_dir / "pcr_economic_value.csv")
-    econ_weights.to_csv(out_dir / "pcr_economic_weights.csv")
+    oos_metrics.to_csv(out_dir / "R-T13_pcr_oos_metrics.csv")
+    fc.to_csv(out_dir / "R-T14_pcr_oos_forecasts.csv")
+    k_df.to_csv(out_dir / "R-T15_pcr_k_by_window.csv")
+    econ_metrics.to_csv(out_dir / "R-T16_pcr_economic_value.csv")
+    econ_weights.to_csv(out_dir / "R-T17_pcr_economic_weights.csv")
 
     metadata = {
         "sample_start": str(ds.index.min()),
         "sample_end": str(ds.index.max()),
         "n_obs": int(len(ds)),
         "predictors": list(pred_cols),
+        "excluded_predictors": list(excluded),
         "publication_lag": int(publication_lag),
         "oos_start": str(fc.index.min()),
         "oos_end": str(fc.index.max()),
@@ -560,14 +615,15 @@ def run_step5_pca_pcr(
         "oos_k_range": [int(k_df["k_full_pca"].min()), int(k_df["k_full_pca"].max())],
         "bootstrap_reps": int(bootstrap_reps),
     }
-    (out_dir / "pca_pcr_summary.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    (out_dir / "R-J01_pca_pcr_summary.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 
     plot_scree_and_variance(
-        pca_info["variance_table"], pca_info["k_var"], pca_info["bai_ng_optimal"], out_dir / "scree_plot.png"
+        pca_info["variance_table"], pca_info["k_var"], pca_info["bai_ng_optimal"], out_dir / "R-F01_scree_plot.png"
     )
-    plot_loadings_heatmap(pca_info["corr_x_pc"], pca_info["k_var"], out_dir / "pca_loadings_heatmap.png")
-    plot_pcr_residuals(insample["pcr_fitted"], insample["pcr_resid"], out_dir / "pcr_residual_diagnostics.png")
-    plot_oos_cssed(fc, out_dir / "pcr_oos_cssed.png")
+    plot_loadings_heatmap(pca_info["corr_x_pc"], pca_info["k_var"], out_dir / "R-F02_pca_loadings_heatmap.png")
+    plot_pcr_residuals(insample["pcr_fitted"], insample["pcr_resid"], out_dir / "R-F03_pcr_residual_diagnostics.png")
+    plot_oos_cssed(fc, out_dir / "R-F04_pcr_oos_cssed.png")
+    plot_economic_weights(econ_weights, out_dir / "R-F05_pcr_economic_weights.png")
 
     return {
         "dataset": ds,
@@ -591,6 +647,12 @@ def main() -> dict:
     ap.add_argument("--k-method", default=None, choices=["variance", "bai_ng"], help="OOS component retention rule")
     ap.add_argument("--variance-threshold", type=float, default=None, help="Cumulative variance share threshold")
     ap.add_argument("--bootstrap-reps", type=int, default=DEFAULT_BOOTSTRAP_REPS, help="Residual bootstrap draws")
+    ap.add_argument(
+        "--exclude-predictors",
+        nargs="*",
+        default=None,
+        help="Predictors to exclude from modeling (defaults to data.exclude_predictors in config.yaml; pass 'none' for all 16)",
+    )
     ap.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR), help="Output directory (default: files/pca_pcr)")
     args = ap.parse_args()
 
@@ -601,6 +663,12 @@ def main() -> dict:
     out_dir = Path(args.out_dir)
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
+
+    excl = (
+        args.exclude_predictors
+        if args.exclude_predictors is not None
+        else cfg["data"].get("exclude_predictors", DEFAULT_EXCLUDED_PREDICTORS)
+    )
 
     e = cfg["economic"]
     raw = load_quarterly(data_path, cfg["data"]["sheet"])
@@ -622,6 +690,7 @@ def main() -> dict:
         variance_window=e["variance_window"],
         bootstrap_reps=args.bootstrap_reps,
         out_dir=out_dir,
+        exclude_predictors=excl,
     )
 
     pd.set_option("display.width", 220)
@@ -631,6 +700,7 @@ def main() -> dict:
     m = res["metadata"]
     print(f"p09 PCA/PCR outputs saved to {out_dir}")
     print(f"Sample: {m['sample_start']}–{m['sample_end']} (n={m['n_obs']}) | OOS: {m['oos_start']}–{m['oos_end']} (P={m['n_oos']})")
+    print(f"Predictors ({len(m['predictors'])}): {m['predictors']} | Excluded: {m['excluded_predictors']}")
     print(f"Full-sample m (80% var): {m['full_sample_k_variance']} ({100 * m['full_sample_cum_var_k']:.1f}% var) | Bai-Ng: {m['full_sample_bai_ng_optimal']}\n")
     print("=== Recursive Expanding-Window Out-of-Sample Metrics ===")
     print(res["oos_metrics"].to_string())

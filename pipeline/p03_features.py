@@ -27,6 +27,8 @@ EXTRA_PREDICTORS = [
 ]
 
 EXTENDED_PREDICTORS = PREDICTORS + EXTRA_PREDICTORS
+DEFAULT_EXCLUDED_PREDICTORS = ["dp"]  # validation-selected exclusion (near-duplicate of dy)
+MODEL_PREDICTORS = [c for c in EXTENDED_PREDICTORS if c not in DEFAULT_EXCLUDED_PREDICTORS]
 ALL_GWZ_PREDICTORS = EXTENDED_PREDICTORS + ["csp"]  # csp ends in 2002Q4 in Goyal's file
 
 
